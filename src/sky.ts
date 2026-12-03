@@ -4,7 +4,7 @@
 
 import '@fontsource/press-start-2p';
 import './style.css';
-import { drawBulbs, layStrings, pack, paintSky, unpack, type Bulb } from './dusk';
+import { drawBulbs, drawDomtoren, layStrings, pack, paintSky, unpack, type Bulb } from './dusk';
 import { pixelScale, rgb } from './pixel';
 import { mulberry } from './random';
 
@@ -40,10 +40,10 @@ function start(canvas: HTMLCanvasElement) {
     px[y * w + x] = pack(Math.round(r0 + (r1 - r0) * a), Math.round(g0 + (g1 - g0) * a), Math.round(b0 + (b1 - b0) * a));
   };
 
-  // Gabled canal houses and a church tower, darker than the sky, a few lit windows.
+  // Gabled canal houses and the Domtoren, darker than the sky, a few lit windows.
   function silhouette(rand: () => number) {
     const base = h - 1;
-    const tower = Math.round(w * 0.16);
+    const tower = Math.round(w * 0.16) + 3;
     let x = -3;
     while (x < w) {
       const bw = 6 + Math.floor(rand() * 6);
@@ -54,11 +54,7 @@ function start(canvas: HTMLCanvasElement) {
       for (let j = 3; j < bh - 2; j += 4) for (let i = 1; i < bw - 1; i += 3) if (rand() < 0.4) set(x + i, base - j, WINDOW_LIT);
       x += bw;
     }
-    const th = Math.min(60, Math.round(h * 0.2));
-    for (let j = 0; j < th; j++) for (let i = 0; i < 7; i++) set(tower + i, base - j, SILHOUETTE[0]);
-    for (let j = 0; j < 8; j++) for (let i = 1; i < 6; i++) set(tower + i, base - th - j, SILHOUETTE[0]);
-    set(tower + 3, base - th - 9, SILHOUETTE[0]);
-    set(tower + 3, base - th + 10, WINDOW_LIT);
+    drawDomtoren((x, y, rw, rh, c) => { for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) set(x + i, y + j, c); }, tower, base, Math.min(80, Math.round(h * 0.28)), SILHOUETTE[0]);
   }
 
   function resize() {

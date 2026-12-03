@@ -17,6 +17,7 @@ export interface Bulb {
   phase: number;
 }
 
+export type Rect = (x: number, y: number, w: number, h: number, c: number) => void;
 export type Setter = (x: number, y: number, c: number) => void;
 export type Blender = (x: number, y: number, c: number, a: number) => void;
 
@@ -86,4 +87,44 @@ export function drawBulbs(set: Setter, blend: Blender, bulbs: Bulb[], t: number)
     set(b.x, b.y + 1, color);
     set(b.x + 1, b.y + 1, color);
   }
+}
+
+// The Domtoren: stone shaft, belfry with clock, open lantern, little crown. Drawn in an 87-unit design
+// scaled to `height`; `mono` paints it as a one-colour silhouette (with a lit clock).
+export function drawDomtoren(rect: Rect, cx: number, baseY: number, height: number, mono?: number) {
+  const f = height / 87;
+  const X = (dx: number) => Math.round(cx + dx * f);
+  const Yy = (dy: number) => Math.round(baseY - dy * f);
+  const box = (dx: number, dy: number, bw: number, bh: number, c: number) => {
+    const x0 = X(dx);
+    const y1 = Yy(dy);
+    const y0 = Yy(dy + bh);
+    rect(x0, y0, Math.max(1, X(dx + bw) - x0), Math.max(1, y1 - y0), mono ?? c);
+  };
+  const stone = rgb('#a89883');
+  const stoneLight = rgb('#c2b39d');
+  const stoneShade = rgb('#857665');
+  const dark = rgb('#463a40');
+  box(-8, 0, 16, 3, stoneShade); // plinth
+  box(-7, 3, 14, 44, stone); // shaft
+  box(-7, 3, 3, 44, stoneLight);
+  box(4, 3, 3, 44, stoneShade);
+  for (const y of [12, 26]) {
+    box(-3, y, 2, 8, dark); // tall narrow windows
+    box(1, y, 2, 8, dark);
+  }
+  for (const y of [20, 36, 46]) box(-7, y, 14, 1, stoneShade); // string courses
+  box(-6, 47, 12, 15, stone); // belfry
+  box(-6, 47, 3, 15, stoneLight);
+  box(3, 47, 3, 15, stoneShade);
+  box(-2, 52, 4, 4, mono === undefined ? rgb('#f0e8cc') : rgb('#ffd36a')); // clock (lit in the silhouette)
+  if (mono === undefined) box(0, 53, 1, 2, dark);
+  box(-5, 62, 10, 1, stoneShade);
+  box(-5, 63, 10, 17 - 1, stone); // lantern: pillars with dark gaps
+  box(-4, 64, 2, 13, dark);
+  box(2, 64, 2, 13, dark);
+  box(-1, 64, 2, 13, rgb('#5a4a52'));
+  box(-6, 79, 12, 1, stoneShade); // cornice
+  for (let i = 0; i < 6; i++) box(-3 + i * 0.5, 80 + i, 6 - i, 1, rgb('#59656e')); // crown
+  box(0, 86, 1, 3, mono ?? rgb('#e0b84a')); // vane
 }
