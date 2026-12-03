@@ -12,7 +12,7 @@ Status: all pages built (home with musicians, forum, yearbook, gifts, diet, mast
 ## Layout
 - Pages (all in the repo root): `index.html` (home), `plannen.html` (forum), `smoelenboekje.html`, `cadeaus.html`, `dieetwensen.html`, `contact.html` (master of ceremonies), `verzoeknummers.html`, `felicitaties.html`. Every `.html` in the root is built automatically (`vite.config.ts`). Per-page behaviour: see `docs/pages.md`.
 - `src/site.ts`: the page list (menu everywhere, buttons on home) and the values still to fill in (`DIET_FORM_URL`, `CEREMONY_MASTER_EMAIL`). A new page: add it here too.
-- `src/nav.ts`: menu bar on the sub pages. `src/home.ts`: home page (menu buttons, musicians, click/duet logic).
+- `src/nav.ts`: menu bar on the sub pages. `src/home.ts`: home page (menu buttons, musicians, click starts the duet).
 - `src/musicians.ts`: Tjeerd (cello) and Noortje (bassoon) drawn procedurally on 56x72 canvases. `src/audio.ts` + `src/tunes.ts`: Web Audio synth and the tunes (duet = Bridal Chorus, written from memory: check by ear).
 - `src/scene.ts`: the home page's pixel-art scene (`<canvas id="scene">`): dusk sky, Domtoren, canal houses, road with a car (flag alternates ES/IE/IT), canal with boat, twinkling string lights, hill. Static layer rebuilt on resize, dynamic layer per frame; the home page does not use `pond.ts`.
 - `src/pond.ts`: the pixel-art water canvas (`<canvas id="pond">`) behind every other page; low-res buffer scaled up with CSS `image-rendering: pixelated`. `src/pixel.ts`: `pixelScale()`, `rgb()`, `--px`.

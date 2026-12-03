@@ -18,7 +18,7 @@ for (const name of PAGES) {
   });
 }
 
-test('home: menu links to every page; musicians react to clicks and the duet starts without errors', async ({ page }) => {
+test('home: menu links to every page; clicking a musician starts the duet without errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -27,8 +27,8 @@ test('home: menu links to every page; musicians react to clicks and the duet sta
     const href = await a.getAttribute('href');
     expect(PAGES).toContain(href!.replace('.html', ''));
   }
-  await page.click('#noortje');
-  await page.click('#tjeerd'); // within a second: duet
+  await page.click('#noortje'); // either one starts the duet
+  await page.click('#tjeerd');
   await page.waitForTimeout(300);
   expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
 // Home page: menu buttons between the two musicians, on a green hill in front of Utrecht (scene.ts). Click Noortje (bassoon) or Tjeerd (cello)
-// for a tune; click both within a second for the duet.
+// (or both): either one starts the duet.
 
 import '@fontsource/press-start-2p';
 import './style.css';
@@ -7,9 +7,8 @@ import { play, type Playback, type Voice } from './audio';
 import { createPlayer, noteColor, NOTE_ORIGIN, SPRITE_H, SPRITE_W, type FloatingNote, type Kind } from './musicians';
 import { startScene } from './scene';
 import { PAGES } from './site';
-import { BASSOON_BPM, bassoonSolo, CELLO_BPM, celloSolo, DUET_BPM, duet } from './tunes';
+import { DUET_BPM, duet } from './tunes';
 
-const DUET_WINDOW_MS = 1000;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const menu = document.getElementById('menu');
@@ -31,14 +30,13 @@ interface Actor {
   draw: ReturnType<typeof createPlayer>['draw'];
   playing: boolean;
   notes: FloatingNote[];
-  lastClick: number;
 }
 
 function actor(id: string, kind: Kind, voice: Voice): Actor | null {
   const button = document.getElementById(id) as HTMLButtonElement | null;
   const canvas = button?.querySelector('canvas');
   if (!button || !canvas) return null;
-  return { kind, voice, button, canvas, draw: createPlayer(canvas, kind).draw, playing: false, notes: [], lastClick: -Infinity };
+  return { kind, voice, button, canvas, draw: createPlayer(canvas, kind).draw, playing: false, notes: [] };
 }
 
 const noortje = actor('noortje', 'noortje', 'bassoon');
@@ -81,22 +79,9 @@ if (noortje && tjeerd) {
     });
   }
 
-  function click(me: Actor, other: Actor) {
-    const now = performance.now();
-    me.lastClick = now;
-    if (now - other.lastClick <= DUET_WINDOW_MS) {
-      other.lastClick = -Infinity;
-      me.lastClick = -Infinity;
-      start(duet, DUET_BPM, actors);
-    } else if (me === noortje) {
-      start([bassoonSolo], BASSOON_BPM, [me]);
-    } else {
-      start([celloSolo], CELLO_BPM, [me]);
-    }
-  }
-
-  noortje.button.addEventListener('click', () => click(noortje, tjeerd));
-  tjeerd.button.addEventListener('click', () => click(tjeerd, noortje));
+  const duetNow = () => start(duet, DUET_BPM, actors);
+  noortje.button.addEventListener('click', duetNow);
+  tjeerd.button.addEventListener('click', duetNow);
 
   let last = performance.now();
   const frame = (now: number) => {
