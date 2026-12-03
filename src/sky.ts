@@ -44,6 +44,7 @@ function start(canvas: HTMLCanvasElement) {
   function silhouette(rand: () => number) {
     const base = h - 1;
     const tower = Math.round(w * 0.16) + 3;
+    drawDomtoren((x, y, rw, rh, c) => { for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) set(x + i, y + j, c); }, tower, base - 6, Math.min(88, Math.round(h * 0.34)), 0.5);
     let x = -3;
     while (x < w) {
       const bw = 6 + Math.floor(rand() * 6);
@@ -54,7 +55,6 @@ function start(canvas: HTMLCanvasElement) {
       for (let j = 3; j < bh - 2; j += 4) for (let i = 1; i < bw - 1; i += 3) if (rand() < 0.4) set(x + i, base - j, WINDOW_LIT);
       x += bw;
     }
-    drawDomtoren((x, y, rw, rh, c) => { for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) set(x + i, y + j, c); }, tower, base, Math.min(80, Math.round(h * 0.28)), SILHOUETTE[0]);
   }
 
   function resize() {
