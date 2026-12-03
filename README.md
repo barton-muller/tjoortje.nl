@@ -1,6 +1,6 @@
 # tjoortje.nl
 
-Wedding website of Tjeerd & Noortje. Static site (Vite + TypeScript) on GitHub Pages. Current features: pixel-art pond, congratulations messages stored in a GitHub gist.
+Wedding website of Tjeerd & Noortje. Static site (Vite + TypeScript) on GitHub Pages. Current features: pixel-art pond, congratulations messages stored in a GitHub data repo.
 
 ## Develop
 
@@ -17,14 +17,13 @@ Playwright needs browsers (`npx playwright install chromium`). If a Chromium is 
 
 ## Backend (one-time setup)
 
-Messages live in a private GitHub gist, written from the browser with a token that has only the `gist` scope. Same approach as the pixies repo.
+Messages are one JSON file (`wishes.json`) in a separate data repo, one commit per message, written from the browser with a fine-grained token limited to that repo.
 
-```sh
-python3 tools/setup_gist.py --from-pixies ../pixies/config.js   # reuse the pixies token, create a new gist
-python3 tools/setup_gist.py                                     # or paste a token when prompted
-```
+1. Create the repo `barton-muller/tjoortje-data` (private is fine, with a README).
+2. Create a fine-grained token: only that repo, **Contents: Read and write**, expiry after the wedding.
+3. `python3 tools/setup_store.py --repo barton-muller/tjoortje-data`, paste the token. Commit the resulting `src/config.json`.
 
-This writes `src/config.json` (gist id + obfuscated token). Commit it. The token is readable by anyone who opens the site's JavaScript; read the trade-offs in [docs/backend.md](docs/backend.md) before choosing which token to use.
+The token is readable by anyone who opens the site's JavaScript, but it can only touch the data repo. Details and trade-offs: [docs/backend.md](docs/backend.md).
 
 ## Deploy
 
@@ -45,9 +44,9 @@ src/pond.ts           pixel-art canvas
 src/pixel.ts          pixel scale and colour helpers (shared by pond and future games)
 src/store.ts          data layer: list/add records in a collection
 src/guestbook.ts      congratulations feature
-src/config.json       gist id + token (written by tools/setup_gist.py)
+src/config.json       data repo + token (written by tools/setup_store.py)
 src/style.css         styles
-tools/setup_gist.py   backend setup
+tools/setup_store.py  backend setup
 tests/                Playwright
 docs/                 backend.md, pixel-art.md
 CLAUDE.md             instructions for Claude Code sessions

@@ -1,21 +1,30 @@
 # Backend
 
-There is no server. The browser talks to the GitHub gist API directly through `src/store.ts`.
+There is no server. The browser talks to the GitHub contents API directly through `src/store.ts`.
 
 ## Data model
 
-A **collection** is a name (`[a-z0-9-]+`, e.g. `wishes`). Each **record** is one file in the gist:
+A **collection** is a name (`[a-z0-9-]+`, e.g. `wishes`). Each collection is **one JSON file** in a separate data repo, one commit per write:
 
 ```
-wishes.<id>.json   →  {"at": <epoch ms>, "data": { ...feature-specific... }}
-_meta.json            (ignored; a gist cannot be created empty)
+wishes.json  →  {"v": 1, "items": [{"id": "...", "at": <epoch ms>, "data": { ...feature-specific... }}]}
 ```
 
-- `store.add(collection, data)` PATCHes the gist with just the new file. Concurrent guests never overwrite each other (a single shared JSON file would lose messages in a read-modify-write race).
-- `store.list(collection)` GETs the gist once and returns the matching files, newest first. Unparseable files are skipped.
-- No edit or delete from the site. Moderate by editing the gist on gist.github.com (delete the file).
+- `store.list(collection)`: one GET, newest first. A missing file is an empty collection.
+- `store.add(collection, data)`: GET (gets the file's `sha`), append, PUT with that `sha`. If someone else wrote in between, GitHub answers 409/422; the store re-reads, **merges by id** and retries (max 5 times). No message is lost.
+- History is free: every message is a commit in the data repo. Undo vandalism or a mistake by reverting a commit or editing `wishes.json` on github.com. There is no edit or delete from the site.
 
-Limits: the gist API lists at most 300 files per gist, and each page load is one authenticated request (5000/hour budget, plenty). For more records or per-collection scaling, use one gist per collection (extend `config.json` and `gistStore`).
+Limits: the contents API returns files up to 1 MB inline (thousands of messages; plenty). Authenticated requests: 5000/hour.
+
+## Why a separate data repo
+
+Every push to `tjoortje.nl`'s `main` deploys the site, so a commit per message would redeploy constantly. More importantly, a token with write access to the *site* repo can rewrite the site's own code. Keep the data in its own repo (e.g. `barton-muller/tjoortje-data`, private is fine) so the token can only ever touch that.
+
+## Setup
+
+1. Create the repo `tjoortje-data` (empty, private; add a README so the default branch exists).
+2. GitHub → Settings → Developer settings → Fine-grained tokens → generate: **only that repo**, permission **Contents: Read and write**, expiry shortly after the wedding.
+3. `python3 tools/setup_store.py --repo barton-muller/tjoortje-data` (paste the token when asked) → writes `src/config.json`; commit it.
 
 ## Adding a feature
 
@@ -25,20 +34,17 @@ const e = await store.add<Score>('scores', { name, points });
 const all = (await store.list<unknown>('scores')).map(toScore).filter((x) => x !== null);
 ```
 
-Write a `toX` validator that checks types and clamps lengths/ranges, as `toWish` does in `guestbook.ts`.
+Write a `toX` validator that checks types and clamps lengths/ranges, as `toWish` does in `guestbook.ts`. Each collection is its own file, so busy collections don't slow down others.
 
-## Security model (read this)
+## Security model
 
-The token ships inside the public JavaScript. `encode` is XOR obfuscation that only keeps GitHub secret scanning from revoking it automatically. Anyone who looks can recover it. So:
+The token ships inside the public JavaScript. `encode` is XOR obfuscation that only keeps GitHub secret scanning from revoking it automatically; anyone who looks can recover it. Consequences:
 
-- **The token can read, edit and delete every gist of the account that owns it** (the `gist` scope is account-wide; fine-grained tokens do not support gists). Reusing the pixies token means one leaked token endangers pixies' data and the wedding messages, and the other way round.
-- Anyone can post arbitrary or fake data, bypassing the form. Hence: render with `textContent`, validate on read, never trust scores, and treat the gist as a guestbook, not a database of record.
-- Messages are readable by anyone who finds the gist id, secret or not. Don't collect anything private (addresses, dietary needs, RSVPs with contact details) this way.
-
-Recommended hardening, cheap: create a **separate throwaway GitHub account**, make a classic token with only the `gist` scope there, and use that for tjoortje.nl (`python3 tools/setup_gist.py` without `--from-pixies`). A leak then costs nothing but the guestbook. If you reuse the pixies token anyway, accept that vandalism of all your gists is possible, and keep a copy of anything you care about.
-
-For private data or real access control (RSVP, admin) a proper backend is needed (e.g. Cloudflare Worker + KV or a form service). `Store` is the seam: implement the same two methods against it and swap the export at the bottom of `store.ts`.
+- The token can read and write **only the data repo** (fine-grained scope). Worst case: someone edits or deletes messages, recoverable from git history.
+- Anyone who finds the token can post arbitrary or fake data, bypassing the form. Hence: render with `textContent`, validate on read, never trust scores.
+- If the data repo is private, only holders of the token can read it; the token is public, so treat messages as public. Don't collect anything private (addresses, dietary needs) this way.
+- The site is only shared by link, so this is an accepted risk. For private data or real access control (RSVP, admin) a real backend is needed (e.g. Cloudflare Worker + KV). `Store` is the seam: implement the same two methods and swap the export at the bottom of `store.ts`.
 
 ## Local mode
 
-If `src/config.json` has no `gistId`/`t`, `store` is a `localStorage` implementation of the same interface. Dev and the Playwright tests use it, so no token is ever needed to work on the site.
+If `src/config.json` has no `repo`/`t`, `store` is a `localStorage` implementation of the same interface. Dev and the Playwright tests use it, so no token is needed to work on the site.

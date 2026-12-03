@@ -54,7 +54,7 @@ async function start(form: HTMLFormElement, list: HTMLUListElement, status: HTML
   try {
     const entries = (await store.list<unknown>(COLLECTION)).map(toWish).filter((e) => e !== null);
     list.replaceChildren(...entries.map(render));
-    if (store.kind === 'gist') say(entries.length ? '' : 'Wees de eerste!');
+    if (store.kind === 'repo') say(entries.length ? '' : 'Wees de eerste!');
   } catch {
     say('Berichten laden lukt nu niet. Probeer het later nog eens.');
   }

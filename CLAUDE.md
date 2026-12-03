@@ -7,7 +7,7 @@ Status: skeleton. One page (`index.html`) with a pixel pond and a congratulation
 ## Stack
 - Vite 8 + TypeScript (strict), no framework. Plain HTML pages + one TS entry per concern.
 - Fonts: Press Start 2P (`@fontsource`) for headings/buttons; system font for body text (readability).
-- "Backend": GitHub gist, one file per record, accessed from the browser with a gist-scoped token (same trick as the `pixies` repo). Falls back to `localStorage` when `src/config.json` is empty.
+- "Backend": one JSON file per collection in a separate GitHub data repo (`tjoortje-data`), each write a commit, accessed from the browser with a fine-grained token limited to that repo. Conflicts are merged by id and retried. Falls back to `localStorage` when `src/config.json` is empty.
 
 ## Layout
 - `index.html`: page shell. Every `.html` in the repo root is built automatically (`vite.config.ts`); a new page needs no config.
@@ -15,9 +15,9 @@ Status: skeleton. One page (`index.html`) with a pixel pond and a congratulation
 - `src/pixel.ts`: `pixelScale()` (whole-device-pixel scale), `rgb()` colour helper, `--px` CSS variable. Shared by everything pixel-based, including future games.
 - `src/store.ts`: the data layer. `store.list(collection)` / `store.add(collection, data)`. Everything that persists goes through it.
 - `src/guestbook.ts`: congratulations feature; the template for new data-backed features.
-- `src/config.json`: `{gistId, t}`. Written by `tools/setup_gist.py`; committed. Empty = local mode.
+- `src/config.json`: `{repo, t}`. Written by `tools/setup_store.py`; committed. Empty = local mode.
 - `src/style.css`: all styles for now; split per page/feature when it grows (`src/<feature>.css`).
-- `tools/setup_gist.py`: creates the gist and writes the config.
+- `tools/setup_store.py`: validates the token/repo and writes the config.
 - `tests/smoke.spec.ts`: Playwright, runs against the production build.
 
 ## Commands
@@ -27,11 +27,11 @@ Status: skeleton. One page (`index.html`) with a pixel pond and a congratulation
 
 ## Rules
 - **Relative base.** `base: './'` so the site works on `<owner>.github.io/tjoortje.nl` and on tjoortje.nl. Therefore pages live in the repo root, never in subfolders, and asset URLs are relative (static assets go in `public/`; from TS load them as `${import.meta.env.BASE_URL}sprites/x.png`).
-- **Never `innerHTML` with data from the store.** Anyone can read the token from the shipped JS and write to the gist. Render with `textContent`/`createElement`, validate shape and clamp length on read (see `toWish`). Treat store contents as untrusted input.
-- **Persisted data goes through `store.ts`** with a new collection name (`[a-z0-9-]+`) and a typed record. Don't call the GitHub API from feature code. One file per record is deliberate (no lost updates between concurrent guests); don't switch to one big JSON file.
+- **Never `innerHTML` with data from the store.** Anyone can read the token from the shipped JS and write to the data repo. Render with `textContent`/`createElement`, validate shape and clamp length on read (see `toWish`). Treat store contents as untrusted input.
+- **Persisted data goes through `store.ts`** with a new collection name (`[a-z0-9-]+`) and a typed record. Don't call the GitHub API from feature code. The write path (sha + merge by id + retry) is what prevents lost messages; keep it. Data lives in a separate repo on purpose: never point the token at this repo (a commit per message would redeploy the site, and the token could rewrite the site's code).
 - **Pixel art rules.** Draw into a low-res buffer, scale by a whole number of device pixels (`pixelScale()`), `image-rendering: pixelated`, hard 3-4px borders, no blur, border-radius, gradients or smooth transitions on pixel elements. Fixed small palettes per scene. Respect `prefers-reduced-motion` (draw a still frame). Mobile first: most guests will open it on a phone; there must be no horizontal scroll.
 - **Language.** Code, identifiers, comments, CSS classes in English. Rendered copy (HTML text, alt text, aria-labels, button text, titles) in Dutch.
-- Never put real secrets in the repo. The only credential in the repo is the obfuscated gist-scoped token in `src/config.json`; it is public by design (obfuscation just avoids GitHub secret scanning auto-revoking it). Don't widen its scope.
+- Never put real secrets in the repo. The only credential in the repo is the obfuscated fine-grained token in `src/config.json`; it is public by design (obfuscation just avoids GitHub secret scanning auto-revoking it) and limited to the data repo. Don't widen its scope.
 - Don't commit `node_modules/`, `dist/`, `test-results/`.
 
 ## Adding things
