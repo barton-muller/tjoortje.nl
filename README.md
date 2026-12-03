@@ -17,13 +17,12 @@ Playwright needs browsers (`npx playwright install chromium`). If a Chromium is 
 
 ## Backend (one-time setup)
 
-Messages are one JSON file (`wishes.json`) in a separate data repo, one commit per message, written from the browser with a fine-grained token limited to that repo.
+Messages are one JSON file (`wishes.json`) in the git repo [`tjoortje-storage`](https://github.com/barton-muller/tjoortje-storage), one commit per message, read and written from the browser through [pages-storage](https://github.com/barton-muller/pages-storage) with a fine-grained token limited to that repo.
 
-1. Create the repo `barton-muller/tjoortje-data` (private is fine, with a README).
-2. Create a fine-grained token: only that repo, **Contents: Read and write**, expiry after the wedding.
-3. `python3 tools/setup_store.py --repo barton-muller/tjoortje-data`, paste the token. Commit the resulting `src/config.json`.
+1. Create a fine-grained token: only `tjoortje-storage`, **Contents: Read and write**, expiry after the wedding.
+2. `python3 tools/setup_store.py`, paste the token. Commit the resulting `src/config.json`.
 
-The token is readable by anyone who opens the site's JavaScript, but it can only touch the data repo. Details and trade-offs: [docs/backend.md](docs/backend.md).
+The token is readable by anyone who opens the site's JavaScript, but it can only touch that repo. Details and trade-offs: [docs/backend.md](docs/backend.md).
 
 ## Deploy
 
@@ -42,9 +41,10 @@ The build uses relative URLs, so it works on both addresses. Pages must therefor
 index.html            page (pond + congratulations)
 src/pond.ts           pixel-art canvas
 src/pixel.ts          pixel scale and colour helpers (shared by pond and future games)
-src/store.ts          data layer: list/add records in a collection
+src/store.ts          picks the backend (git repo or localStorage)
+src/repo-store.ts     data layer over pages-storage: list/add records in a collection
 src/guestbook.ts      congratulations feature
-src/config.json       data repo + token (written by tools/setup_store.py)
+src/config.json       data repo URL + token (written by tools/setup_store.py)
 src/style.css         styles
 tools/setup_store.py  backend setup
 tests/                Playwright

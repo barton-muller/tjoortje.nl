@@ -1,30 +1,39 @@
 # Backend
 
-There is no server. The browser talks to the GitHub contents API directly through `src/store.ts`.
+No server. The browser reads and writes a git repo, `barton-muller/tjoortje-storage`, through [pages-storage](https://github.com/barton-muller/pages-storage) (pinned to a tag in `package.json`; its guide covers hosts, merging and limits). `src/repo-store.ts` is the data layer on top of it; `src/store.ts` picks it or the local fallback.
+
+## Why this mode of pages-storage
+
+pages-storage is built for people who sign in and keep data in *their own* repo. Wedding guests have no accounts and write into *our* repo, so we use its token mode: `storeFromUrl(url, { token })` with one site-owned fine-grained token shipped in the page. We reuse its stores, `syncFiles` and `mergeRecords`; we don't use its GitHub-App sign-in or relay.
 
 ## Data model
 
-A **collection** is a name (`[a-z0-9-]+`, e.g. `wishes`). Each collection is **one JSON file** in a separate data repo, one commit per write:
+A **collection** is a name (`[a-z0-9-]+`, e.g. `wishes`) and one file, `<collection>.json`:
 
+```json
+{"v": 1, "items": {"<id>": {"at": 1767000000000, "updatedAt": 1767000000000, "data": { }}}}
 ```
-wishes.json  →  {"v": 1, "items": [{"id": "...", "at": <epoch ms>, "data": { ...feature-specific... }}]}
-```
 
-- `store.list(collection)`: one GET, newest first. A missing file is an empty collection.
-- `store.add(collection, data)`: GET (gets the file's `sha`), append, PUT with that `sha`. If someone else wrote in between, GitHub answers 409/422; the store re-reads, **merges by id** and retries (max 5 times). No message is lost.
-- History is free: every message is a commit in the data repo. Undo vandalism or a mistake by reverting a commit or editing `wishes.json` on github.com. There is no edit or delete from the site.
-
-Limits: the contents API returns files up to 1 MB inline (thousands of messages; plenty). Authenticated requests: 5000/hour.
-
-## Why a separate data repo
-
-Every push to `tjoortje.nl`'s `main` deploys the site, so a commit per message would redeploy constantly. More importantly, a token with write access to the *site* repo can rewrite the site's own code. Keep the data in its own repo (e.g. `barton-muller/tjoortje-data`, private is fine) so the token can only ever touch that.
+- `store.list(collection)`: syncs, returns records newest first (tombstoned ones hidden).
+- `store.add(collection, data)`: syncs with the new record: three-way merge by id against what others committed meanwhile, **one commit**, retry on conflict (pages-storage `syncFiles`). No message is lost when guests collide. Layout is sorted and pretty-printed, so each commit diff shows only the added record.
+- A list on an empty repo commits nothing; a list never rewrites a file just to reformat it.
+- Moderation: edit the file on github.com. To remove a record set `"deleted": true` and bump `updatedAt` (a tombstone, so a merge from a stale page can't bring it back). Or revert the commit.
+- Limits: files up to ~1 MB (thousands of messages), every save is a commit, GitHub rate limits apply per token (5000/hour). The repo must have a first commit (pages-storage can't write to a totally empty repo); it has a README.
 
 ## Setup
 
-1. Create the repo `tjoortje-data` (empty, private; add a README so the default branch exists).
-2. GitHub → Settings → Developer settings → Fine-grained tokens → generate: **only that repo**, permission **Contents: Read and write**, expiry shortly after the wedding.
-3. `python3 tools/setup_store.py --repo barton-muller/tjoortje-data` (paste the token when asked) → writes `src/config.json`; commit it.
+1. Fine-grained token (GitHub → Settings → Developer settings → Fine-grained tokens): **only** `tjoortje-storage`, permission **Contents: Read and write**, expiry shortly after the wedding.
+2. `python3 tools/setup_store.py`, paste the token. It checks the token reaches the repo and writes `src/config.json` (`{repo, t}`). Commit it.
+
+Keep data in its own repo: a commit per message in the site repo would redeploy the site each time, and a token with write access to the site repo could rewrite the site itself.
+
+## Security model
+
+The token ships in the public JavaScript. `decodeToken`'s XOR encoding only stops GitHub secret scanning from auto-revoking it; anyone who looks can recover it. So:
+
+- The token reaches only `tjoortje-storage`. Worst case: messages edited or deleted, recoverable from git history. Accepted: the site is shared by link only.
+- Anyone with the token can write arbitrary data bypassing the form. Hence: render with `textContent`, validate on read (`toWish`), never trust scores.
+- Treat everything in the repo as public. No private data (addresses, dietary needs). For RSVP or real access control a real backend is needed; `Store` in `repo-store.ts` is the seam.
 
 ## Adding a feature
 
@@ -34,17 +43,12 @@ const e = await store.add<Score>('scores', { name, points });
 const all = (await store.list<unknown>('scores')).map(toScore).filter((x) => x !== null);
 ```
 
-Write a `toX` validator that checks types and clamps lengths/ranges, as `toWish` does in `guestbook.ts`. Each collection is its own file, so busy collections don't slow down others.
+Write a `toX` validator that checks types and clamps lengths and ranges, like `toWish` in `guestbook.ts`. Each collection is its own file.
 
-## Security model
+## Tests
 
-The token ships inside the public JavaScript. `encode` is XOR obfuscation that only keeps GitHub secret scanning from revoking it automatically; anyone who looks can recover it. Consequences:
-
-- The token can read and write **only the data repo** (fine-grained scope). Worst case: someone edits or deletes messages, recoverable from git history.
-- Anyone who finds the token can post arbitrary or fake data, bypassing the form. Hence: render with `textContent`, validate on read, never trust scores.
-- If the data repo is private, only holders of the token can read it; the token is public, so treat messages as public. Don't collect anything private (addresses, dietary needs) this way.
-- The site is only shared by link, so this is an accepted risk. For private data or real access control (RSVP, admin) a real backend is needed (e.g. Cloudflare Worker + KV). `Store` is the seam: implement the same two methods and swap the export at the bottom of `store.ts`.
+`tests/repo-store.spec.ts` runs the data layer against pages-storage's `memoryStore()`: empty list, add, collisions at the worst moment, tombstones, garbage in the file. `tests/smoke.spec.ts` runs the page against the local fallback.
 
 ## Local mode
 
-If `src/config.json` has no `repo`/`t`, `store` is a `localStorage` implementation of the same interface. Dev and the Playwright tests use it, so no token is needed to work on the site.
+If `src/config.json` has no token (`t` empty), `store` is a `localStorage` implementation of the same interface. Dev and tests use it, so no token is needed to work on the site. The page says "Testmodus".
