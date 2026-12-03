@@ -1,0 +1,28 @@
+# Pages
+
+All pages share the water canvas (`pond.ts`) and the menu (`nav.ts`, list in `src/site.ts`). Copy is Dutch, code English.
+
+| Page | File | What it does | Data |
+| --- | --- | --- | --- |
+| Home | `index.html`, `home.ts` | Intro, menu buttons in the middle, Noortje (bassoon) left and Tjeerd (cello) right. Click one: solo tune. Click both within 1 s (`DUET_WINDOW_MS`): duet. | none |
+| Snode plannen smeden | `plannen.html`, `plans.ts` | Guest forum the couple can't read. Unlock with a shared secret; messages are AES-GCM encrypted in the browser. Wrong secret: nothing readable. | collection `plans` (ciphertext only) |
+| Smoelenboekje | `smoelenboekje.html` | School-yearbook portraits (`public/photos/`) with a short text (lorem ipsum for now). | none |
+| Cadeaus | `cadeaus.html` | Lorem ipsum, to be written. | none |
+| Dieetwensen | `dieetwensen.html`, `diet.ts` | Button to a Google Form (`DIET_FORM_URL` in `site.ts`). | none |
+| Ceremoniemeester | `contact.html`, `contact.ts` | Form that opens the guest's mail app (`mailto:` to `CEREMONY_MASTER_EMAIL`). Deliberately not stored in the repo, which the couple can read. | none |
+| Verzoeknummers | `verzoeknummers.html`, `requests.ts` | Search iTunes (cover art, no API key) or enter by hand; requests stay on the page for everybody, with the cover. Duplicates are refused. | collection `songs` |
+| Felicitaties | `felicitaties.html`, `guestbook.ts` | Congratulations messages. | collection `wishes` |
+
+## Musicians
+
+Drawn in code (`musicians.ts`) after the photos: Tjeerd bald, stubble, grey-green jacket and dotted shirt; Noortje light brown hair pulled back, teal flowery top, necklace. Canvases are 56x72 pixels, scaled by a whole number of device pixels in `home.ts` (as large as the layout allows). To redraw: edit the `tjeerd()` / `noortje()` functions, or replace them with a PNG sprite sheet drawn with `drawImage` and `imageSmoothingEnabled = false` (see `docs/pixel-art.md`).
+
+Sound is synthesised (`audio.ts`): sawtooth through a filter with delayed vibrato. Tunes (`tunes.ts`) are public domain: Ode to Joy (bassoon), the opening of Bach's cello suite 1 prelude (cello), both for the duet. Real recordings would sound better: load them with `fetch` + `decodeAudioData` and start/stop them in `home.ts` where `play()` is called.
+
+## Forum encryption
+
+`crypto.ts`: key = PBKDF2-SHA256 (250k rounds, fixed salt) of the secret; each message is AES-GCM with a random IV. `tools/set_forum_password.py` writes `forumCheck` (SHA-256 of the derived key) to `config.json` so typos are rejected before posting. Limits: names and timestamps of messages are not secret (timestamps are plain), the forum is only as private as the secret, and the check hash allows offline guessing of a weak secret. Whoever has the secret can read everything, including the person who set it up.
+
+## Song requests and iTunes
+
+`requests.ts` calls `https://itunes.apple.com/search` straight from the browser. Cover URLs from the store are only accepted from `*.mzstatic.com` over https. If the search is ever blocked, guests can use the manual form (no cover).

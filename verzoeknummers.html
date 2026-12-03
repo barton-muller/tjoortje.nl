@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Verzoeknummers – Tjeerd &amp; Noortje</title>
+</head>
+<body class="sub">
+  <canvas id="pond" aria-hidden="true"></canvas>
+  <nav id="nav" class="nav" aria-label="Menu"></nav>
+
+  <main>
+    <h1>Verzoeknummers</h1>
+    <p>Welk nummer mag op het feest niet ontbreken? Zoek het op en tik erop om het door te geven.</p>
+    <form id="song-search">
+      <label>Zoek een nummer <input name="q" type="search" autocomplete="off" placeholder="Titel of artiest" required></label>
+      <button type="submit">Zoeken</button>
+    </form>
+    <ul id="song-results" class="songs"></ul>
+    <details>
+      <summary>Niet gevonden? Voer het zelf in</summary>
+      <form id="song-manual">
+        <label>Titel <input name="title" maxlength="80" required></label>
+        <label>Artiest <input name="artist" maxlength="80" required></label>
+        <button type="submit">Doorgeven</button>
+      </form>
+    </details>
+    <p id="song-status" role="status"></p>
+    <h2>Doorgegeven</h2>
+    <ul id="songs" class="songs"></ul>
+  </main>
+
+  <script type="module" src="/src/pond.ts"></script>
+  <script type="module" src="/src/nav.ts"></script>
+  <script type="module" src="/src/requests.ts"></script>
+</body>
+</html>

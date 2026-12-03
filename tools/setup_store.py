@@ -53,7 +53,9 @@ def main():
     if not token:
         sys.exit("No token.")
     check_repo(args.repo, token)
-    CONFIG.write_text(json.dumps({"repo": args.repo, "t": encode(token)}, separators=(",", ":")) + "\n")
+    old = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
+    old.update({"repo": args.repo, "t": encode(token)})
+    CONFIG.write_text(json.dumps(old, separators=(",", ":")) + "\n")
     print(f"Wrote {CONFIG}. Commit and push it.")
 
 

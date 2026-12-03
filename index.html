@@ -6,26 +6,25 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Tjeerd &amp; Noortje – Bruiloft</title>
 </head>
-<body>
+<body class="home">
   <canvas id="pond" aria-hidden="true"></canvas>
 
   <main>
     <h1>Tjeerd &amp; Noortje</h1>
-    <p>Wij gaan trouwen! Meer informatie volgt snel.</p>
-
-    <section aria-labelledby="wishes-title">
-      <h2 id="wishes-title">Felicitaties</h2>
-      <form id="wish-form">
-        <label>Naam <input name="name" autocomplete="name" required></label>
-        <label>Bericht <textarea name="text" rows="4" required></textarea></label>
-        <button type="submit">Versturen</button>
-      </form>
-      <p id="wish-status" role="status"></p>
-      <ul id="wishes"></ul>
-    </section>
+    <p>Welkom op onze bruiloftswebsite! Hier vind je alles wat je moet weten en kunt doen voor de grote dag. Kies hieronder waar je heen wilt. En tik eens op Noortje en Tjeerd: ze hebben hun instrumenten bij zich.</p>
   </main>
 
+  <div class="stage">
+    <button type="button" class="player" id="noortje" aria-label="Noortje speelt fagot. Tik voor een fagotdeuntje.">
+      <canvas></canvas>
+    </button>
+    <nav id="menu" class="menu-buttons" aria-label="Menu"></nav>
+    <button type="button" class="player" id="tjeerd" aria-label="Tjeerd speelt cello. Tik voor een cellodeuntje. Tik op allebei voor een duet.">
+      <canvas></canvas>
+    </button>
+  </div>
+
   <script type="module" src="/src/pond.ts"></script>
-  <script type="module" src="/src/guestbook.ts"></script>
+  <script type="module" src="/src/home.ts"></script>
 </body>
 </html>

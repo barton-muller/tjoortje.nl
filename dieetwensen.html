@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Dieetwensen – Tjeerd &amp; Noortje</title>
+</head>
+<body class="sub">
+  <canvas id="pond" aria-hidden="true"></canvas>
+  <nav id="nav" class="nav" aria-label="Menu"></nav>
+
+  <main>
+    <h1>Dieetwensen</h1>
+    <p>Laat ons weten waar we rekening mee moeten houden bij het eten: allergieën, vegetarisch, veganistisch, of iets anders.</p>
+    <p><a id="diet-link" class="pixel-button" href="#">Naar het formulier</a></p>
+    <p id="diet-status" role="status"></p>
+  </main>
+
+  <script type="module" src="/src/pond.ts"></script>
+  <script type="module" src="/src/nav.ts"></script>
+  <script type="module" src="/src/diet.ts"></script>
+</body>
+</html>

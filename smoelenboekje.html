@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Smoelenboekje – Tjeerd &amp; Noortje</title>
+</head>
+<body class="sub">
+  <canvas id="pond" aria-hidden="true"></canvas>
+  <nav id="nav" class="nav" aria-label="Menu"></nav>
+
+  <main>
+    <h1>Smoelenboekje</h1>
+    <p>Wie is wie? Maak kennis met het bruidspaar.</p>
+    <div class="yearbook">
+      <figure class="portrait">
+        <img src="/photos/tjeerd.jpg" width="360" height="450" alt="Portretfoto van Tjeerd: kaal, met stoppelbaard en een brede lach">
+        <figcaption>
+          <strong>Tjeerd</strong>
+          <span class="role">Bruidegom · cello</span>
+          <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+        </figcaption>
+      </figure>
+      <figure class="portrait">
+        <img src="/photos/noortje.jpg" width="360" height="450" alt="Portretfoto van Noortje: bruin haar naar achteren, blauwe ogen en een grote lach">
+        <figcaption>
+          <strong>Noortje</strong>
+          <span class="role">Bruid · fagot</span>
+          <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </main>
+
+  <script type="module" src="/src/pond.ts"></script>
+  <script type="module" src="/src/nav.ts"></script>
+</body>
+</html>

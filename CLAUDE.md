@@ -2,7 +2,7 @@
 
 Wedding website of Tjeerd & Noortje. Static site on GitHub Pages at tjoortje.nl, built to become highly interactive (guest messages now; games, more pages later). Pixel-art style, modelled on afvalcafe.github.io (`afvalcafe/afvalcafe.github.io`, see its `src/pond.ts` for a mature example).
 
-Status: skeleton. One page (`index.html`) with a pixel pond and a congratulations form. Visuals are placeholders meant to be replaced by the creative work. Details: `README.md`, `docs/backend.md`, `docs/pixel-art.md`.
+Status: all pages built (home with musicians, forum, yearbook, gifts, diet, master of ceremonies, song requests, congratulations). Placeholder copy is lorem ipsum. Details: `README.md`, `docs/backend.md`, `docs/pixel-art.md`, `docs/pages.md`.
 
 ## Stack
 - Vite 8 + TypeScript (strict), no framework. Plain HTML pages + one TS entry per concern.
@@ -10,16 +10,17 @@ Status: skeleton. One page (`index.html`) with a pixel pond and a congratulation
 - "Backend": `pages-storage` (github.com/barton-muller/pages-storage, pinned tag in `package.json`) over the git repo `barton-muller/tjoortje-storage`: one JSON file per collection, one commit per write, merged by id and retried on conflict. Browser holds a fine-grained token limited to that repo. Local (`localStorage`) in `npm run dev`, in tests, and whenever `src/config.json` has no token; production builds with a token use the repo.
 
 ## Layout
-- `index.html`: page shell. Every `.html` in the repo root is built automatically (`vite.config.ts`); a new page needs no config.
-- `src/pond.ts`: the pixel-art canvas (`<canvas id="pond">`), low-res buffer scaled up with CSS `image-rendering: pixelated`.
-- `src/pixel.ts`: `pixelScale()` (whole-device-pixel scale), `rgb()` colour helper, `--px` CSS variable. Shared by everything pixel-based, including future games.
-- `src/store.ts`: picks the backend and exports `store` (`list(collection)` / `add(collection, data)`). Everything that persists goes through it.
-- `src/repo-store.ts`: the data layer over pages-storage (`syncFiles`, `mergeRecords`). No config or DOM, unit-tested with `memoryStore()`.
-- `src/guestbook.ts`: congratulations feature; the template for new data-backed features.
-- `src/config.json`: `{repo (clone URL), t (encoded token)}`. Written by `tools/setup_store.py`; committed. Empty = local mode.
-- `src/style.css`: all styles for now; split per page/feature when it grows (`src/<feature>.css`).
-- `tools/setup_store.py`: validates the token/repo and writes the config.
-- `tests/smoke.spec.ts`: Playwright, runs against the production build.
+- Pages (all in the repo root): `index.html` (home), `plannen.html` (forum), `smoelenboekje.html`, `cadeaus.html`, `dieetwensen.html`, `contact.html` (master of ceremonies), `verzoeknummers.html`, `felicitaties.html`. Every `.html` in the root is built automatically (`vite.config.ts`). Per-page behaviour: see `docs/pages.md`.
+- `src/site.ts`: the page list (menu everywhere, buttons on home) and the values still to fill in (`DIET_FORM_URL`, `CEREMONY_MASTER_EMAIL`). A new page: add it here too.
+- `src/nav.ts`: menu bar on the sub pages. `src/home.ts`: home page (menu buttons, musicians, click/duet logic).
+- `src/musicians.ts`: Tjeerd (cello) and Noortje (bassoon) drawn procedurally on 56x72 canvases. `src/audio.ts` + `src/tunes.ts`: Web Audio synth and the tunes.
+- `src/pond.ts`: the pixel-art water canvas (`<canvas id="pond">`) behind every page; low-res buffer scaled up with CSS `image-rendering: pixelated`. `src/pixel.ts`: `pixelScale()`, `rgb()`, `--px`.
+- `src/store.ts`: picks the backend and exports `store` (`list(collection)` / `add(collection, data)`). Everything that persists goes through it. `src/repo-store.ts`: the data layer over pages-storage.
+- `src/feed.ts`: a store collection shown as a list (cache, optimistic add, validation hooks). Guestbook (`guestbook.ts`), forum (`plans.ts`) and song requests (`requests.ts`) are built on it. Template for new data-backed features.
+- `src/crypto.ts`: AES-GCM + PBKDF2 for the forum (client-side encryption, so the couple can't read it).
+- `src/config.json`: `{repo, t (encoded token), forumCheck (hash of the forum key)}`. Written by `tools/setup_store.py` and `tools/set_forum_password.py`; committed.
+- `src/style.css`: all styles. `public/`: static files (`photos/`, favicon).
+- `tests/`: `smoke.spec.ts` (all pages, home clicks, forum encryption, requests; local store), `repo-store.spec.ts` (data layer vs `memoryStore()`), `crypto.spec.ts` (also checks the Python tool derives the same check value).
 
 ## Commands
 - `npm run dev`: dev server
@@ -33,13 +34,14 @@ Status: skeleton. One page (`index.html`) with a pixel pond and a congratulation
 - **Pixel art rules.** Draw into a low-res buffer, scale by a whole number of device pixels (`pixelScale()`), `image-rendering: pixelated`, hard 3-4px borders, no blur, border-radius, gradients or smooth transitions on pixel elements. Fixed small palettes per scene. Respect `prefers-reduced-motion` (draw a still frame). Mobile first: most guests will open it on a phone; there must be no horizontal scroll.
 - **Language.** Code, identifiers, comments, CSS classes in English. Rendered copy (HTML text, alt text, aria-labels, button text, titles) in Dutch.
 - Never put real secrets in the repo. The only credential in the repo is the obfuscated fine-grained token in `src/config.json`; it is public by design (obfuscation just avoids GitHub secret scanning auto-revoking it) and limited to the data repo. Don't widen its scope.
+- **The forum secret** is never in the repo (only `forumCheck`, a hash of the derived key, which allows offline guessing: pick a long passphrase). Changing it makes existing forum messages unreadable. The forum stays closed on the live site until `forumCheck` is set.
 - Don't commit `node_modules/`, `dist/`, `test-results/`.
 
 ## Adding things
-- **New page**: create `foo.html` in the root with `<script type="module" src="/src/foo.ts">`. Share `src/style.css` and `src/pixel.ts`. Link pages with relative hrefs (`foo.html`).
-- **New data feature**: copy the shape of `guestbook.ts` (record type, `toX` validator, `store.add/list`, render with `textContent`).
+- **New page**: copy a sub page (canvas, `<nav id="nav">`, `main`, scripts `pond.ts` + `nav.ts` + own script), add it to `PAGES` in `src/site.ts` and to the list in `tests/smoke.spec.ts`. Link with relative hrefs.
+- **New data feature**: copy `guestbook.ts` (record type, `toX` validator, `createFeed`, render with `textContent`). Anything the couple must not read goes through `crypto.ts` like `plans.ts`; the repo and the token are theirs/ours, not private.
 - **New game**: own page + own `src/<game>.ts` + canvas using `pixelScale()`; keep game loop, input and rendering separable so the logic can be unit-tested; scores can be a store collection (needs a validator and caps, since anyone can write fake scores: never treat them as secure).
-- **Test**: extend `tests/smoke.spec.ts` (page, local store) or `tests/repo-store.spec.ts` (data layer, `memoryStore()`); tests must run without a token.
+- **Test**: extend `tests/smoke.spec.ts` (pages, local store), `tests/repo-store.spec.ts` (data layer, `memoryStore()`) or `tests/crypto.spec.ts`; tests must run without a token (the test build sets `VITE_LOCAL_STORE=1`).
 - **Update pages-storage**: bump the tag in `package.json` (`npm install git+https://github.com/barton-muller/pages-storage.git#vX.Y.Z`); read its CHANGELOG first, 0.x minors may break the API.
 
 ## Deploy

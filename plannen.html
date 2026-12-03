@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Snode plannen smeden – Tjeerd &amp; Noortje</title>
+</head>
+<body class="sub">
+  <canvas id="pond" aria-hidden="true"></canvas>
+  <nav id="nav" class="nav" aria-label="Menu"></nav>
+
+  <main>
+    <h1>Snode plannen smeden</h1>
+    <p>Overleg met de andere gasten, zonder dat Tjoortje meeleest. Berichten worden op je eigen apparaat versleuteld met het geheime wachtwoord. Wie het wachtwoord niet heeft, ziet alleen onleesbare tekens.</p>
+    <p id="plans-status" role="status"></p>
+    <form id="unlock-form" hidden>
+      <label>Geheim wachtwoord <input name="secret" type="password" autocomplete="off" required></label>
+      <button type="submit">Ontgrendelen</button>
+    </form>
+    <section id="plans-board" hidden>
+      <form id="plan-form">
+        <label>Naam <input name="name" autocomplete="name" required></label>
+        <label>Bericht <textarea name="text" rows="4" required></textarea></label>
+        <button type="submit">Versturen</button>
+      </form>
+      <ul id="plans" class="messages"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="/src/pond.ts"></script>
+  <script type="module" src="/src/nav.ts"></script>
+  <script type="module" src="/src/plans.ts"></script>
+</body>
+</html>

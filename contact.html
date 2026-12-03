@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Ceremoniemeester – Tjeerd &amp; Noortje</title>
+</head>
+<body class="sub">
+  <canvas id="pond" aria-hidden="true"></canvas>
+  <nav id="nav" class="nav" aria-label="Menu"></nav>
+
+  <main>
+    <h1>Ceremoniemeester</h1>
+    <p>Een vraag of een idee voor de dag? Stuur de ceremoniemeester een bericht.</p>
+    <form id="contact-form">
+      <label>Je naam <input name="name" autocomplete="name" required></label>
+      <label>Je e-mailadres <input name="email" type="email" autocomplete="email" required></label>
+      <label>Bericht <textarea name="text" rows="6" required></textarea></label>
+      <button type="submit">Versturen</button>
+    </form>
+    <p id="contact-status" role="status"></p>
+  </main>
+
+  <script type="module" src="/src/pond.ts"></script>
+  <script type="module" src="/src/nav.ts"></script>
+  <script type="module" src="/src/contact.ts"></script>
+</body>
+</html>

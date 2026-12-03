@@ -1,6 +1,6 @@
 # tjoortje.nl
 
-Wedding website of Tjeerd & Noortje. Static site (Vite + TypeScript) on GitHub Pages. Current features: pixel-art pond, congratulations messages stored in a GitHub data repo.
+Wedding website of Tjeerd & Noortje. Static site (Vite + TypeScript) on GitHub Pages: pixel-art pond, home page with two musicians (click for a tune, both for a duet), an encrypted guest forum, yearbook, gifts, dietary form link, contact form for the master of ceremonies, song requests and congratulations. Data lives in a GitHub repo (see Backend). Pages are described in [docs/pages.md](docs/pages.md).
 
 ## Develop
 
@@ -24,6 +24,15 @@ Messages are one JSON file (`wishes.json`) in the git repo [`tjoortje-storage`](
 
 The token is readable by anyone who opens the site's JavaScript, but it can only touch that repo. Details and trade-offs: [docs/backend.md](docs/backend.md).
 
+## Still to fill in
+
+| What | Where | Until then |
+| --- | --- | --- |
+| Forum password | `python3 tools/set_forum_password.py` (writes only a hash into `src/config.json`), then give the secret to the guests, not the couple | forum page says "binnenkort open" |
+| Google Form link (diet) | `DIET_FORM_URL` in `src/site.ts` | button disabled, "formulier volgt" |
+| Master of ceremonies e-mail | `CEREMONY_MASTER_EMAIL` in `src/site.ts` | form disabled |
+| Real copy for gifts and yearbook | `cadeaus.html`, `smoelenboekje.html` (lorem ipsum now) | |
+
 ## Deploy
 
 1. Push to `main`. `.github/workflows/deploy.yml` builds and publishes.
@@ -38,15 +47,20 @@ The build uses relative URLs, so it works on both addresses. Pages must therefor
 ## Layout
 
 ```
-index.html            page (pond + congratulations)
-src/pond.ts           pixel-art canvas
+*.html                pages (index, plannen, smoelenboekje, cadeaus, dieetwensen, contact, verzoeknummers, felicitaties)
+src/pond.ts           pixel-art water canvas behind every page
+src/home.ts, musicians.ts, audio.ts, tunes.ts   home page: musicians, synth, tunes
+src/feed.ts           store collection as a list (guestbook, forum, requests)
+src/crypto.ts         forum encryption
+src/site.ts           page list and settings to fill in
 src/pixel.ts          pixel scale and colour helpers (shared by pond and future games)
 src/store.ts          picks the backend (git repo or localStorage)
 src/repo-store.ts     data layer over pages-storage: list/add records in a collection
 src/guestbook.ts      congratulations feature
 src/config.json       data repo URL + token (written by tools/setup_store.py)
 src/style.css         styles
-tools/setup_store.py  backend setup
+tools/setup_store.py  backend token setup
+tools/set_forum_password.py  forum password check
 tests/                Playwright
 docs/                 backend.md, pixel-art.md
 CLAUDE.md             instructions for Claude Code sessions
