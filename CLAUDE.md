@@ -44,4 +44,4 @@ Status: skeleton. One page (`index.html`) with a pixel pond and a congratulation
 `.github/workflows/deploy.yml`: on push to `main`, `npm ci && npm run build`, publish `dist/` to Pages. Repo Settings → Pages → Source must be "GitHub Actions". Custom domain and DNS are configured in GitHub settings, not in the repo (see README).
 
 ## Git
-Work on a feature branch and merge to `main` to deploy. Stage specific files. Only commit when asked.
+Work directly on `main` and push to `main` (no feature branches, no PRs). Every push to `main` deploys, so run `npm run build` (and `npm test` when behaviour changed) before pushing. Stage specific files. Only commit when asked.
