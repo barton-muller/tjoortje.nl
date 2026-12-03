@@ -1,12 +1,12 @@
 # Pages
 
-All pages share the water canvas (`pond.ts`) and the menu (`nav.ts`, list in `src/site.ts`). Copy is Dutch, code English.
+The home page has its own scene (`scene.ts`); every other page shares the dusk sky backdrop (`sky.ts`, same sky and string lights) and the menu (`nav.ts`, list in `src/site.ts`). Copy is Dutch, code English.
 
 | Page | File | What it does | Data |
 | --- | --- | --- | --- |
 | Home | `index.html`, `home.ts` | Intro, menu buttons in the middle, Noortje (bassoon) left and Tjeerd (cello) right. Click either one: the duet ("Daar komt de bruid"). Background is `scene.ts`: Utrecht dusk with Domtoren, canal, boat, car with alternating Spanish/Irish/Italian flag, string lights, green hill. | none |
 | Snode plannen smeden | `plannen.html`, `plans.ts` | Guest forum the couple can't read. Unlock with a shared secret; messages are AES-GCM encrypted in the browser. Wrong secret: nothing readable. | collection `plans` (ciphertext only) |
-| Smoelenboekje | `smoelenboekje.html` | School-yearbook portraits (`public/photos/`) with a short text (lorem ipsum for now). | none |
+| Smoelenboekje | `smoelenboekje.html`, `route.ts` | School-yearbook portraits (`public/photos/`) with a short text (lorem ipsum for now), and below it the route game: a top-down map with a maze of roads between Utrecht (bottom left) and Amersfoort (top right). Hold the mouse or a finger down on one city and draw the line to the other; walls block it, moving back over the line takes it back. On arrival Tjeerd and Noortje appear over the map and play the duet (`stage.ts`). "Nieuw doolhof" makes a new random maze; `?maze=<n>` fixes it (used by the test). Maze logic is in `maze.ts`. | none |
 | Cadeaus | `cadeaus.html` | Lorem ipsum, to be written. | none |
 | Dieetwensen | `dieetwensen.html`, `diet.ts` | Button to a Google Form (`DIET_FORM_URL` in `site.ts`). | none |
 | Ceremoniemeester | `contact.html`, `contact.ts` | Form that opens the guest's mail app (`mailto:` to `CEREMONY_MASTER_EMAIL`). Deliberately not stored in the repo, which the couple can read. | none |

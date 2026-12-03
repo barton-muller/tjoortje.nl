@@ -64,6 +64,11 @@ function note(a: AudioContext, out: AudioNode, voice: Voice, midi: number, start
   }
 }
 
+/** Call from a click or touch handler so the browser lets sound start later (iOS Safari is strict). */
+export function unlockAudio() {
+  audio();
+}
+
 /** Plays the parts together. `onNote` fires when each note starts (for animation). */
 export function play(parts: Part[], bpm: number, onNote?: (voice: Voice, midi: number) => void): Playback {
   const a = audio();

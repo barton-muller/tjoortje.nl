@@ -1,6 +1,6 @@
 # tjoortje.nl
 
-Wedding website of Tjeerd & Noortje. Static site (Vite + TypeScript) on GitHub Pages: pixel-art pond, home page with two musicians (click for a tune, both for a duet), an encrypted guest forum, yearbook, gifts, dietary form link, contact form for the master of ceremonies, song requests and congratulations. Data lives in a GitHub repo (see Backend). Pages are described in [docs/pages.md](docs/pages.md).
+Wedding website of Tjeerd & Noortje. Static site (Vite + TypeScript) on GitHub Pages: pixel-art dusk scene, home page with two musicians (click either for the duet), a maze game on the yearbook page, an encrypted guest forum, yearbook, gifts, dietary form link, contact form for the master of ceremonies, song requests and congratulations. Data lives in a GitHub repo (see Backend). Pages are described in [docs/pages.md](docs/pages.md).
 
 ## Develop
 
@@ -48,12 +48,15 @@ The build uses relative URLs, so it works on both addresses. Pages must therefor
 
 ```
 *.html                pages (index, plannen, smoelenboekje, cadeaus, dieetwensen, contact, verzoeknummers, felicitaties)
-src/pond.ts           pixel-art water canvas behind every page
-src/home.ts, musicians.ts, audio.ts, tunes.ts   home page: musicians, synth, tunes
+src/sky.ts, dusk.ts   dusk sky backdrop behind every sub page (dusk.ts shared with the home scene)
+src/scene.ts          home page scene (Utrecht, hill, canal, car)
+src/stage.ts          the two musicians and the duet
+src/maze.ts, route.ts route game on the yearbook page
+src/home.ts, musicians.ts, audio.ts, tunes.ts   home page, sprites, synth, the duet
 src/feed.ts           store collection as a list (guestbook, forum, requests)
 src/crypto.ts         forum encryption
 src/site.ts           page list and settings to fill in
-src/pixel.ts          pixel scale and colour helpers (shared by pond and future games)
+src/pixel.ts          pixel scale and colour helpers (shared by sky, scene and games)
 src/store.ts          picks the backend (git repo or localStorage)
 src/repo-store.ts     data layer over pages-storage: list/add records in a collection
 src/guestbook.ts      congratulations feature

@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { cities, generateMaze, solve } from '../src/maze';
+import { mulberry } from '../src/random';
 
 const PAGES = ['index', 'plannen', 'smoelenboekje', 'cadeaus', 'dieetwensen', 'contact', 'verzoeknummers', 'felicitaties'];
 
@@ -14,7 +16,7 @@ for (const name of PAGES) {
     expect(errors).toEqual([]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    await expect(page.locator(name === 'index' ? '#scene' : '#pond')).toBeVisible();
+    await expect(page.locator(name === 'index' ? '#scene' : '#sky')).toBeVisible();
   });
 }
 
@@ -90,4 +92,60 @@ test('song requests: manual request stays on the page; the same song is not adde
   await expect(page.locator('#songs li')).toHaveCount(1);
   await page.reload();
   await expect(page.locator('#songs li')).toContainText('Dancing Queen');
+});
+
+test('route game: drawing the route from Utrecht to Amersfoort shows the musicians; walls block the line', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seed = 7;
+  await page.goto(`/smoelenboekje.html?maze=${seed}`);
+  const canvas = page.locator('#route-map');
+  await expect(canvas).toBeVisible();
+  await expect(page.locator('#route-win')).toBeHidden();
+  await canvas.scrollIntoViewIfNeeded();
+  const box = (await canvas.boundingBox())!;
+  const bufW = await canvas.evaluate((c: HTMLCanvasElement) => c.width);
+  const maze = generateMaze(7, 9, mulberry(seed));
+  const k = box.width / bufW;
+  const tile = bufW / maze.w;
+  const at = ([x, y]: [number, number]) => ({ x: box.x + (x + 0.5) * tile * k, y: box.y + (y + 0.5) * tile * k });
+  const { utrecht, amersfoort } = cities(maze);
+  const route = solve(maze, utrecht, amersfoort)!;
+
+  // starting away from a city draws nothing
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator('#route-win')).toBeHidden();
+
+  // a straight line from Utrecht to Amersfoort crosses walls and must not arrive
+  const a = at(utrecht);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  const b = at(amersfoort);
+  await page.mouse.move(b.x, b.y, { steps: 30 });
+  await page.mouse.up();
+  await expect(page.locator('#route-win')).toBeHidden();
+
+  // follow the corridors
+  await page.reload();
+  await canvas.scrollIntoViewIfNeeded();
+  const moved = (await canvas.boundingBox())!;
+  box.x = moved.x;
+  box.y = moved.y;
+  const start = at(route[0]);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (const t of route.slice(1)) {
+    const p = at(t);
+    await page.mouse.move(p.x, p.y, { steps: 4 });
+  }
+  await page.mouse.up();
+  await expect(page.locator('#route-win')).toBeVisible();
+  await expect(page.locator('#route-status')).toContainText('Gelukt');
+  expect(errors).toEqual([]);
+
+  await page.click('#route-new');
+  await expect(page.locator('#route-win')).toBeHidden();
 });

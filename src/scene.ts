@@ -1,4 +1,4 @@
-// Background of the home page, drawn into a low-resolution pixel buffer (like pond.ts): a cosy
+// Background of the home page, drawn into a low-resolution pixel buffer (like sky.ts): a cosy
 // evening in Utrecht. From back to front: dusk sky with criss-crossing string lights, the Domtoren
 // and canal houses, a road with a grey car (with a Spanish, Irish or Italian flag in turn), a quay
 // wall and canal with a little boat, and the green hill the musicians stand on.
@@ -6,11 +6,12 @@
 // The picture is anchored to the musicians (their feet define where the hill is), so call
 // `layout()` again whenever the page layout changes (done here with a ResizeObserver).
 
+import { drawBulbs, layStrings, pack, paintSky, unpack, type Bulb } from './dusk';
 import { pixelScale, rgb } from './pixel';
+import { mulberry } from './random';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const SKY = ['#241f55', '#3a2d7a', '#6a3a8e', '#a34a8f', '#d9647f', '#f2926a', '#f8c277'].map(rgb);
 const SKYLINE = rgb('#352a5c');
 const BRICKS = ['#a8523f', '#b5624a', '#c4745a', '#d9c29a', '#e3cf9a', '#c98d4a', '#8d9bb0', '#9a4a3a'].map(rgb);
 const ROOF = rgb('#4a3a58');
@@ -24,27 +25,6 @@ const QUAY_TOP = rgb('#c2ae90');
 const WATER = [rgb('#3f6f93'), rgb('#386585'), rgb('#315a78')];
 const GRASS = { rim: rgb('#a8e86e'), light: rgb('#86cc55'), base: rgb('#5fae48'), dark: rgb('#4e9a3c'), deep: rgb('#438a35') };
 const FLOWERS = ['#ffffff', '#fff0a0', '#ff9ec0', '#c9a8ff'].map(rgb);
-const BULBS = ['#ffd35a', '#ff6b6b', '#7be07b', '#6bb7ff', '#ff9ed2', '#ffb347'].map(rgb);
-const WIRE = rgb('#14122e');
-
-function mulberry(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const unpack = (c: number): [number, number, number] => [c & 255, (c >> 8) & 255, (c >> 16) & 255];
-const pack = (r: number, g: number, b: number) => (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
-
-interface Bulb {
-  x: number;
-  y: number;
-  color: number;
-  phase: number;
-}
 
 interface Flag {
   w: number;
@@ -100,19 +80,6 @@ export function startScene(canvas: HTMLCanvasElement, world: HTMLElement, player
   };
 
   // ------------------------------------------------------------------ static layers
-
-  function sky() {
-    const bayer = [0, 2, 3, 1];
-    for (let y = 0; y < roadY; y++) {
-      const t = Math.min(1, y / Math.max(1, roadY - 6)) * (SKY.length - 1);
-      const lo = Math.floor(t);
-      const frac = t - lo;
-      for (let x = 0; x < w; x++) {
-        const up = frac > bayer[(y & 1) * 2 + (x & 1)] / 4 + 0.125;
-        px[y * w + x] = SKY[Math.min(SKY.length - 1, lo + (up ? 1 : 0))];
-      }
-    }
-  }
 
   function skyline(rand: () => number) {
     let x = -4;
@@ -264,43 +231,6 @@ export function startScene(canvas: HTMLCanvasElement, world: HTMLElement, player
     }
   }
 
-  function lightStrings(rand: () => number) {
-    bulbs = [];
-    // endpoints as fractions of width and sky height, crossing each other
-    const strings: [number, number, number, number, number][] = [
-      [-0.04, 0.06, 1.04, 0.42, 0.14],
-      [-0.04, 0.42, 1.04, 0.1, 0.14],
-      [-0.04, 0.0, 0.62, 0.55, 0.12],
-      [0.38, 0.0, 1.04, 0.62, 0.12],
-      [-0.04, 0.3, 0.7, 0.04, 0.1],
-      [0.3, 0.12, 1.04, 0.3, 0.12],
-      [-0.04, 0.58, 0.55, 0.16, 0.1],
-    ];
-    const gap = w < 260 ? 7 : 8;
-    for (const [fx0, fy0, fx1, fy1, sagFactor] of strings) {
-      const x0 = fx0 * w;
-      const y0 = fy0 * skyH;
-      const x1 = fx1 * w;
-      const y1 = fy1 * skyH;
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      const sag = len * sagFactor;
-      const n = Math.max(2, Math.round(len / gap));
-      let prev: [number, number] | null = null;
-      for (let i = 0; i <= n * 4; i++) {
-        const t = i / (n * 4);
-        const x = x0 + (x1 - x0) * t;
-        const y = y0 + (y1 - y0) * t + 4 * sag * t * (1 - t);
-        if (prev) {
-          // wire: connect with a thin dark line
-          const steps = Math.max(Math.abs(x - prev[0]), Math.abs(y - prev[1]));
-          for (let s = 0; s <= steps; s++) set(prev[0] + ((x - prev[0]) * s) / (steps || 1), prev[1] + ((y - prev[1]) * s) / (steps || 1), WIRE);
-        }
-        prev = [x, y];
-        if (i % 4 === 2) bulbs.push({ x, y: y + 2, color: BULBS[Math.floor(rand() * BULBS.length)], phase: rand() * 6.28 });
-      }
-    }
-  }
-
   function layout() {
     const cssW = world.clientWidth;
     const cssH = world.offsetHeight;
@@ -331,14 +261,14 @@ export function startScene(canvas: HTMLCanvasElement, world: HTMLElement, player
     skyH = Math.max(20, roadY - 24);
 
     const rand = mulberry(7);
-    sky();
+    paintSky(px, w, roadY);
     skyline(rand);
     const towerX = cssW < 720 ? w * 0.5 : w * 0.15;
     domtoren(towerX, roadY - 6, Math.min(88, Math.max(36, roadY * 0.62)));
     houses(rand);
     road();
     quayAndWater(rand);
-    lightStrings(rand);
+    bulbs = layStrings(set, w, skyH, rand);
     hill(hillY, rand);
     stars = Array.from({ length: Math.round(w / 12) }, () => ({ x: Math.floor(rand() * w), y: Math.floor(rand() * skyH * 0.5), phase: rand() * 6.28 }));
     bg = px.slice();
@@ -410,18 +340,7 @@ export function startScene(canvas: HTMLCanvasElement, world: HTMLElement, player
     drawBoat(boatX, t);
     drawCar(carX, t);
 
-    for (const b of bulbs) {
-      const glow = 0.5 + 0.5 * Math.sin(t * 1.8 + b.phase);
-      const [r, g, bl] = unpack(b.color);
-      const color = glow > 0.35 ? b.color : pack(Math.round(r * 0.6), Math.round(g * 0.6), Math.round(bl * 0.6));
-      if (glow > 0.35) {
-        for (const [dx, dy] of [[-1, 0], [2, 0], [0, -1], [1, -1], [0, 2], [1, 2], [-1, 1], [2, 1]]) blend(b.x + dx, b.y + dy, b.color, 0.22 + 0.2 * glow);
-      }
-      set(b.x, b.y, color);
-      set(b.x + 1, b.y, color);
-      set(b.x, b.y + 1, color);
-      set(b.x + 1, b.y + 1, color);
-    }
+    drawBulbs(set, blend, bulbs, t);
     ctx.putImageData(img, 0, 0);
   }
 

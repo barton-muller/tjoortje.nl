@@ -1,6 +1,6 @@
 # tjoortje.nl
 
-Wedding website of Tjeerd & Noortje. Static site on GitHub Pages at tjoortje.nl, built to become highly interactive (guest messages now; games, more pages later). Pixel-art style, modelled on afvalcafe.github.io (`afvalcafe/afvalcafe.github.io`, see its `src/pond.ts` for a mature example).
+Wedding website of Tjeerd & Noortje. Static site on GitHub Pages at tjoortje.nl, built to become highly interactive (guest messages, a maze game; more games later). Pixel-art style, modelled on afvalcafe.github.io (`afvalcafe/afvalcafe.github.io`, see its `src/pond.ts` for a mature example).
 
 Status: all pages built (home with musicians, forum, yearbook, gifts, diet, master of ceremonies, song requests, congratulations). Placeholder copy is lorem ipsum. Details: `README.md`, `docs/backend.md`, `docs/pixel-art.md`, `docs/pages.md`.
 
@@ -14,14 +14,15 @@ Status: all pages built (home with musicians, forum, yearbook, gifts, diet, mast
 - `src/site.ts`: the page list (menu everywhere, buttons on home) and the values still to fill in (`DIET_FORM_URL`, `CEREMONY_MASTER_EMAIL`). A new page: add it here too.
 - `src/nav.ts`: menu bar on the sub pages. `src/home.ts`: home page (menu buttons, musicians, click starts the duet).
 - `src/musicians.ts`: Tjeerd (cello) and Noortje (bassoon) drawn procedurally on 56x72 canvases. `src/audio.ts` + `src/tunes.ts`: Web Audio synth and the tunes (duet = Bridal Chorus, written from memory: check by ear).
-- `src/scene.ts`: the home page's pixel-art scene (`<canvas id="scene">`): dusk sky, Domtoren, canal houses, road with a car (flag alternates ES/IE/IT), canal with boat, twinkling string lights, hill. Static layer rebuilt on resize, dynamic layer per frame; the home page does not use `pond.ts`.
-- `src/pond.ts`: the pixel-art water canvas (`<canvas id="pond">`) behind every other page; low-res buffer scaled up with CSS `image-rendering: pixelated`. `src/pixel.ts`: `pixelScale()`, `rgb()`, `--px`.
+- `src/scene.ts`: the home page's pixel-art scene (`<canvas id="scene">`): dusk sky, Domtoren, canal houses, road with a car (flag alternates ES/IE/IT), canal with boat, twinkling string lights, hill. Static layer rebuilt on resize, dynamic layer per frame; shares the sky and string lights (`src/dusk.ts`) with `sky.ts`.
+- `src/sky.ts`: the backdrop of every other page (`<canvas id="sky">`, fixed): the same dusk sky, stars and string lights plus a skyline silhouette; low-res buffer scaled up with CSS `image-rendering: pixelated`. `src/dusk.ts`: the shared sky/string-light drawing. `src/pixel.ts`: `pixelScale()`, `rgb()`, `--px`. `src/random.ts`: seedable `mulberry`.
+- `src/stage.ts`: the two musicians on two canvases plus the duet (used by `home.ts` and `route.ts`). `src/maze.ts` (pure maze generator/solver, importable from tests) + `src/route.ts`: the route game on `smoelenboekje.html`.
 - `src/store.ts`: picks the backend and exports `store` (`list(collection)` / `add(collection, data)`). Everything that persists goes through it. `src/repo-store.ts`: the data layer over pages-storage.
 - `src/feed.ts`: a store collection shown as a list (cache, optimistic add, validation hooks). Guestbook (`guestbook.ts`), forum (`plans.ts`) and song requests (`requests.ts`) are built on it. Template for new data-backed features.
 - `src/crypto.ts`: AES-GCM + PBKDF2 for the forum (client-side encryption, so the couple can't read it).
 - `src/config.json`: `{repo, t (encoded token), forumCheck (hash of the forum key)}`. Written by `tools/setup_store.py` and `tools/set_forum_password.py`; committed.
 - `src/style.css`: all styles. `public/`: static files (`photos/`, favicon).
-- `tests/`: `smoke.spec.ts` (all pages, home clicks, forum encryption, requests; local store), `repo-store.spec.ts` (data layer vs `memoryStore()`), `crypto.spec.ts` (also checks the Python tool derives the same check value).
+- `tests/`: `smoke.spec.ts` (all pages, home clicks, route game, forum encryption, requests; local store), `repo-store.spec.ts` (data layer vs `memoryStore()`), `crypto.spec.ts` (also checks the Python tool derives the same check value).
 
 ## Commands
 - `npm run dev`: dev server
@@ -39,7 +40,7 @@ Status: all pages built (home with musicians, forum, yearbook, gifts, diet, mast
 - Don't commit `node_modules/`, `dist/`, `test-results/`.
 
 ## Adding things
-- **New page**: copy a sub page (canvas, `<nav id="nav">`, `main`, scripts `pond.ts` + `nav.ts` + own script), add it to `PAGES` in `src/site.ts` and to the list in `tests/smoke.spec.ts`. Link with relative hrefs.
+- **New page**: copy a sub page (canvas, `<nav id="nav">`, `main`, scripts `sky.ts` + `nav.ts` + own script), add it to `PAGES` in `src/site.ts` and to the list in `tests/smoke.spec.ts`. Link with relative hrefs.
 - **New data feature**: copy `guestbook.ts` (record type, `toX` validator, `createFeed`, render with `textContent`). Anything the couple must not read goes through `crypto.ts` like `plans.ts`; the repo and the token are theirs/ours, not private.
 - **New game**: own page + own `src/<game>.ts` + canvas using `pixelScale()`; keep game loop, input and rendering separable so the logic can be unit-tested; scores can be a store collection (needs a validator and caps, since anyone can write fake scores: never treat them as secure).
 - **Test**: extend `tests/smoke.spec.ts` (pages, local store), `tests/repo-store.spec.ts` (data layer, `memoryStore()`) or `tests/crypto.spec.ts`; tests must run without a token (the test build sets `VITE_LOCAL_STORE=1`).
