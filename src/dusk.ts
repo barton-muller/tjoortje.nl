@@ -89,18 +89,18 @@ export function drawBulbs(set: Setter, blend: Blender, bulbs: Bulb[], t: number)
   }
 }
 
-// The Domtoren after the real one: a broad base and a middle stage with blind pointed arches (clock
-// in the middle one), each closed by a gallery, then a narrower open lantern with two tall lancets,
-// corner pinnacles, a slate spire and a cross. Warm sandstone. Drawn in a 103-unit design (x centred,
-// y up from the base) scaled to `height`. `fade` (0..1) mixes every colour towards the night purple
-// for a darker, farther-away tower.
+// The Domtoren as a simple brown silhouette (after the usual icon): three stages that get narrower,
+// the base with two rows of three arched windows and an entrance, a middle stage with three tall
+// windows, a top stage with three narrow ones and a pointed spire. Windows are lit. Drawn in a
+// 100-unit design (x centred, y up from the base) scaled to `height`. `fade` (0..1) mixes every colour
+// towards the night purple for a darker, farther-away tower.
 export function drawDomtoren(rect: Rect, cx: number, baseY: number, height: number, fade = 0) {
   const night = unpack(rgb('#2b2250'));
   const tone = (hex: string) => {
     const [r, g, b] = unpack(rgb(hex));
     return pack(...([r, g, b].map((v, i) => Math.round(v + (night[i] - v) * fade)) as [number, number, number]));
   };
-  const f = height / 103;
+  const f = height / 100;
   const X = (dx: number) => Math.round(cx + dx * f);
   const Yy = (dy: number) => Math.round(baseY - dy * f);
   const box = (dx: number, dy: number, bw: number, bh: number, c: number) => {
@@ -109,51 +109,25 @@ export function drawDomtoren(rect: Rect, cx: number, baseY: number, height: numb
     const y0 = Yy(dy + bh);
     rect(x0, y0, Math.max(1, X(dx + bw) - x0), Math.max(1, y1 - y0), c);
   };
-  const stone = tone('#b98a5c');
-  const light = tone('#d9a974');
-  const shade = tone('#8a5d40');
-  const dark = tone('#3a2a2e');
-  const slate = tone('#59656e');
-  const gold = tone('#e0b84a');
-  // a pointed-arch recess: dark body with a narrower top
-  const lancet = (left: number, w: number, y0: number, y1: number, c = dark) => {
-    box(left, y0, w, y1 - y0 - 3, c);
-    box(left + (w >= 3 ? 1 : 0.5), y1 - 3, w >= 3 ? w - 2 : 1, 3, c);
-  };
-  // a stage: sides lit on the left and shaded on the right, with a light cornice on top
+  const wall = tone('#85553a');
+  const lit = tone('#f6d98f');
+  // body with chamfered top corners
   const stage = (half: number, y0: number, y1: number) => {
-    box(-half, y0, half * 2, y1 - y0, stone);
-    box(-half, y0, 2, y1 - y0, light);
-    box(half - 2, y0, 2, y1 - y0, shade);
-    box(-half - 0.5, y1 - 2, half * 2 + 1, 2, light);
-    box(-half - 0.5, y1 - 2, half * 2 + 1, 1, shade);
+    box(-half, y0, half * 2, y1 - y0 - 1.5, wall);
+    box(-half + 1, y1 - 1.5, half * 2 - 2, 1.5, wall);
+  };
+  // arched window: full width, with a narrower top
+  const window = (left: number, w: number, y0: number, y1: number) => {
+    box(left, y0, w, y1 - y0 - 2, lit);
+    box(left + 0.8, y1 - 2, w - 1.6, 2, lit);
   };
 
-  box(-13, 0, 26, 2, shade); // plinth
-  stage(12, 2, 31); // base
-  lancet(-8, 3, 9, 28);
-  lancet(-1.5, 3, 4, 28); // entrance and the tall middle bay
-  lancet(5, 3, 9, 28);
-  box(-2.5, 4, 5, 1, shade);
-  stage(11, 31, 62); // middle stage
-  lancet(-8, 3, 36, 59);
-  lancet(5, 3, 36, 59);
-  lancet(-2, 4, 36, 59);
-  box(-2.5, 43, 5, 5, tone('#f0e8cc')); // clock
-  box(0, 44, 1, 3, dark);
-  box(-1, 45, 2, 1, dark);
-  for (const px of [-11.5, 10.5]) box(px, 62, 1.5, 4, light); // gallery pinnacles
-  for (const px of [-6, 5]) box(px, 62, 1, 2, light);
-  box(-8, 62, 16, 33, stone); // lantern
-  box(-8, 62, 2, 33, light);
-  box(6, 62, 2, 33, shade);
-  lancet(-4.5, 3, 66, 92);
-  lancet(1.5, 3, 66, 92);
-  box(-1, 66, 2, 26, shade); // pier between the two lancets
-  box(-9, 93, 18, 2, light); // top gallery
-  box(-9, 93, 18, 1, shade);
-  for (const px of [-9, 7.5]) box(px, 95, 1.5, 5, light); // corner pinnacles
-  for (let i = 0; i < 7; i++) box(-5 + i * 0.7, 95 + i, 10 - i * 1.4, 1, slate); // spire
-  box(-0.5, 102, 1, 6, gold); // cross
-  box(-1.5, 105, 3, 1, gold);
+  stage(10.2, 0, 36.7);
+  window(-1.9, 3.9, 0, 9.9); // entrance
+  for (const [y0, y1] of [[13.3, 23.4], [25.3, 35.4]]) for (const left of [-7.7, -1.9, 3.85]) window(left, 3.9, y0, y1);
+  stage(8.9, 36.7, 67.7);
+  for (const [left, w] of [[-7.2, 3.4], [-2.1, 4.1], [3.7, 3.4]]) window(left, w, 39.1, 63.6);
+  stage(7.3, 67.7, 90.4);
+  for (const [left, w] of [[-5.5, 2.5], [-1.65, 3.3], [3.0, 2.5]]) window(left, w, 68.8, 89);
+  for (let i = 0; i < 10; i++) box(-5.9 * (1 - i / 10), 90.4 + i * 0.96, 11.8 * (1 - i / 10), 1.1, wall); // spire
 }
