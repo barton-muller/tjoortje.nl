@@ -163,3 +163,9 @@ body.home main { text-align: center; }
   .stage { grid-template-columns: 1fr 1fr; }
   .menu-buttons { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ---------- Home: the scene is part of the page, anchored to the musicians ---------- */
+body.home { background: #241f55; }
+.world { position: relative; min-height: 100svh; overflow: hidden; padding: 1px 0 14vh; box-sizing: border-box; }
+#scene { position: absolute; inset: 0 auto auto 0; z-index: 0; display: block; image-rendering: pixelated; }
+.world main { margin-top: 24px; background: rgba(255, 255, 255, 0.88); }

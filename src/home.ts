@@ -1,9 +1,11 @@
-// Home page: menu buttons between the two musicians. Click Noortje (bassoon) or Tjeerd (cello)
+// Home page: menu buttons between the two musicians, on a green hill in front of Utrecht (scene.ts). Click Noortje (bassoon) or Tjeerd (cello)
 // for a tune; click both within a second for the duet.
 
+import '@fontsource/press-start-2p';
 import './style.css';
 import { play, type Playback, type Voice } from './audio';
 import { createPlayer, noteColor, NOTE_ORIGIN, SPRITE_H, SPRITE_W, type FloatingNote, type Kind } from './musicians';
+import { startScene } from './scene';
 import { PAGES } from './site';
 import { BASSOON_BPM, bassoonSolo, CELLO_BPM, celloSolo, DUET_BPM, duet } from './tunes';
 
@@ -58,6 +60,9 @@ if (noortje && tjeerd) {
   }
   size();
   window.addEventListener('resize', size);
+  const scene = document.getElementById('scene') as HTMLCanvasElement | null;
+  const world = document.getElementById('world');
+  if (scene && world) startScene(scene, world, [noortje.button, tjeerd.button]);
 
   function emit(voice: Voice) {
     const a = voice === 'cello' ? tjeerd! : noortje!;

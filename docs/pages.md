@@ -4,7 +4,7 @@ All pages share the water canvas (`pond.ts`) and the menu (`nav.ts`, list in `sr
 
 | Page | File | What it does | Data |
 | --- | --- | --- | --- |
-| Home | `index.html`, `home.ts` | Intro, menu buttons in the middle, Noortje (bassoon) left and Tjeerd (cello) right. Click one: solo tune. Click both within 1 s (`DUET_WINDOW_MS`): duet. | none |
+| Home | `index.html`, `home.ts` | Intro, menu buttons in the middle, Noortje (bassoon) left and Tjeerd (cello) right. Click one: solo tune. Click both within 1 s (`DUET_WINDOW_MS`): duet ("Daar komt de bruid"). Background is `scene.ts`: Utrecht dusk with Domtoren, canal, boat, car with alternating Spanish/Irish/Italian flag, string lights, green hill. | none |
 | Snode plannen smeden | `plannen.html`, `plans.ts` | Guest forum the couple can't read. Unlock with a shared secret; messages are AES-GCM encrypted in the browser. Wrong secret: nothing readable. | collection `plans` (ciphertext only) |
 | Smoelenboekje | `smoelenboekje.html` | School-yearbook portraits (`public/photos/`) with a short text (lorem ipsum for now). | none |
 | Cadeaus | `cadeaus.html` | Lorem ipsum, to be written. | none |
@@ -15,9 +15,9 @@ All pages share the water canvas (`pond.ts`) and the menu (`nav.ts`, list in `sr
 
 ## Musicians
 
-Drawn in code (`musicians.ts`) after the photos: Tjeerd bald, stubble, grey-green jacket and dotted shirt; Noortje light brown hair pulled back, teal flowery top, necklace. Canvases are 56x72 pixels, scaled by a whole number of device pixels in `home.ts` (as large as the layout allows). To redraw: edit the `tjeerd()` / `noortje()` functions, or replace them with a PNG sprite sheet drawn with `drawImage` and `imageSmoothingEnabled = false` (see `docs/pixel-art.md`).
+Drawn in code (`musicians.ts`) after the photos: Tjeerd bald with brown side hair, stubble, grey-green jacket and dotted shirt; Noortje light brown ponytail, teal flowery top under an oversized camel blazer, wide-leg trousers, sneakers, hoop earring (blows into the bassoon while playing). Canvases are 56x72 pixels, scaled by a whole number of device pixels in `home.ts` (as large as the layout allows). To redraw: edit the `tjeerd()` / `noortje()` functions, or replace them with a PNG sprite sheet drawn with `drawImage` and `imageSmoothingEnabled = false` (see `docs/pixel-art.md`).
 
-Sound is synthesised (`audio.ts`): sawtooth through a filter with delayed vibrato. Tunes (`tunes.ts`) are public domain: Ode to Joy (bassoon), the opening of Bach's cello suite 1 prelude (cello), both for the duet. Real recordings would sound better: load them with `fetch` + `decodeAudioData` and start/stop them in `home.ts` where `play()` is called.
+Sound is synthesised (`audio.ts`): sawtooth through a filter with delayed vibrato. Tunes (`tunes.ts`) are public domain: Ode to Joy (bassoon solo), the opening of Bach's cello suite 1 prelude (cello solo), Wagner's Bridal Chorus (duet; notes written from memory, only the opening verified: check by ear). Real recordings would sound better: load them with `fetch` + `decodeAudioData` and start/stop them in `home.ts` where `play()` is called.
 
 ## Forum encryption
 
