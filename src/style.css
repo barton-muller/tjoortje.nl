@@ -1,0 +1,69 @@
+:root {
+  --ink: #16301a;
+  --water: #3b8bb0;
+  --paper: rgba(255, 255, 255, 0.92);
+  --accent: #e0457b;
+}
+
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--water);
+  color: #22301f;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+#pond {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 0;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* White panel with a hard pixel border, no blur or rounded corners anywhere. */
+main {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(560px, calc(100% - 32px));
+  margin: 24px auto;
+  padding: 24px;
+  background: var(--paper);
+  box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink);
+}
+
+h1, h2, button { font-family: "Press Start 2P", monospace; font-weight: normal; }
+h1 { margin: 0 0 16px; font-size: clamp(14px, 4.4vw, 28px); line-height: 1.3; color: #22502b; }
+h2 { margin: 32px 0 16px; font-size: 14px; line-height: 1.3; }
+
+form { display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-weight: 600; }
+input, textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  font: inherit;
+  font-weight: normal;
+}
+button {
+  justify-self: start;
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#wish-status { min-height: 1.5em; margin: 12px 0; font-size: 0.9rem; }
+#wishes { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+#wishes li { padding: 12px; border: 3px solid var(--ink); background: #fff; }
+#wishes time { color: #5a6a58; font-size: 0.85rem; }
+#wishes p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

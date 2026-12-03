@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Tjeerd &amp; Noortje – Bruiloft</title>
+</head>
+<body>
+  <canvas id="pond" aria-hidden="true"></canvas>
+
+  <main>
+    <h1>Tjeerd &amp; Noortje</h1>
+    <p>Wij gaan trouwen! Meer informatie volgt snel.</p>
+
+    <section aria-labelledby="wishes-title">
+      <h2 id="wishes-title">Felicitaties</h2>
+      <form id="wish-form">
+        <label>Naam <input name="name" autocomplete="name" required></label>
+        <label>Bericht <textarea name="text" rows="4" required></textarea></label>
+        <button type="submit">Versturen</button>
+      </form>
+      <p id="wish-status" role="status"></p>
+      <ul id="wishes"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="/src/pond.ts"></script>
+  <script type="module" src="/src/guestbook.ts"></script>
+</body>
+</html>
