@@ -20,6 +20,17 @@ A **collection** is a name (`[a-z0-9-]+`, e.g. `wishes`) and one file, `<collect
 - Moderation: edit the file on github.com. To remove a record set `"deleted": true` and bump `updatedAt` (a tombstone, so a merge from a stale page can't bring it back). Or revert the commit.
 - Limits: files up to ~1 MB (thousands of messages), every save is a commit, GitHub rate limits apply per token (5000/hour). The repo must have a first commit (pages-storage can't write to a totally empty repo); it has a README.
 
+## Speed
+
+Each GitHub API call is a sequential round trip (~100–250 ms). pages-storage's git-data sync costs about 4 calls to read and 8 more to write, so the page avoids it where it can:
+
+- **Read: one request.** The first `list` fetches `wishes.json` through the contents API (`peek` in `store.ts`) and seeds the sync state from it (the contents `sha` is the same blob id the sync uses). No host detection, no git sync.
+- **Cached list.** `guestbook.ts` shows the last list from `localStorage` instantly, then refreshes.
+- **Optimistic post.** A message appears at once as "wordt opgeslagen…" and the commit happens in the background (`beforeunload` warns if the guest leaves meanwhile). On failure the message is removed and the text restored.
+- The write is still the full `syncFiles` (merge, one commit, retry on conflict). If it ever needs to be faster than ~1–2 s, a contents-API `PUT` with the file's `sha` is one call, at the cost of owning the retry loop.
+
+Making the repo public wouldn't help: `raw.githubusercontent.com` is cached for ~5 minutes (new messages wouldn't show) and unauthenticated API calls are limited to 60/hour per IP (a venue's shared wifi).
+
 ## Setup
 
 1. Fine-grained token (GitHub → Settings → Developer settings → Fine-grained tokens): **only** `tjoortje-storage`, permission **Contents: Read and write**, expiry shortly after the wedding.

@@ -70,7 +70,11 @@ function mergeCollection(_path: string, _base: string | undefined, local: string
   return serialize(parse(remote)) === merged ? remote : merged;
 }
 
-export function repoStore(open: () => Promise<GitStore>): Store {
+// One cheap request for the current file, so a plain read doesn't need the multi-call git sync.
+// `id` must be the git blob id of the file (what GitHub's contents API calls `sha`).
+export type Peek = (path: string) => Promise<{ text: string; id: string } | null>;
+
+export function repoStore(open: () => Promise<GitStore>, peek?: Peek): Store {
   let git: Promise<GitStore> | undefined;
   const loaded = new Map<string, { items: Recs; base: SyncBase | null }>();
   let queue: Promise<unknown> = Promise.resolve();
@@ -81,6 +85,21 @@ export function repoStore(open: () => Promise<GitStore>): Store {
     queue = run.catch(() => undefined);
     return run;
   };
+
+  // First read of a collection: seed the sync state from a single request when we can.
+  async function load(collection: string): Promise<Recs | null> {
+    if (!peek || loaded.has(collection)) return null;
+    try {
+      const path = `${collection}.json`;
+      const file = await peek(path);
+      const items = parse(file?.text);
+      if (!file) return items; // no file yet: nothing to sync, nothing to commit
+      loaded.set(collection, { items, base: { files: { [path]: file.text }, ids: { [path]: file.id }, revision: null } });
+      return items;
+    } catch {
+      return null; // fall back to the full sync
+    }
+  }
 
   async function sync(collection: string, add?: { id: string; rec: Rec }): Promise<Recs> {
     git ??= open().catch((e) => {
@@ -110,7 +129,7 @@ export function repoStore(open: () => Promise<GitStore>): Store {
     async list<T>(collection: string) {
       checkCollection(collection);
       return serial(async () => {
-        const items = await sync(collection);
+        const items = (await load(collection)) ?? (await sync(collection));
         return Object.entries(items)
           .filter(([, r]) => !r.deleted)
           .map(([id, r]): Entry<T> => ({ id, at: r.at, data: r.data as T }))

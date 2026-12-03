@@ -58,3 +58,25 @@ test('collection names are validated', async () => {
   const { store } = guest();
   await expect(store.add('../x', {})).rejects.toThrow();
 });
+
+test('first read can use one cheap request and still merges correctly on the next write', async () => {
+  const { git, store: writer } = guest();
+  await writer.add('wishes', { n: 'a' });
+  let fetches = 0;
+  const realFetch = git.fetch.bind(git);
+  git.fetch = async () => (fetches++, realFetch());
+  const peek = async (path: string) => (git.files[path] ? { text: git.files[path], id: 'blob-1' } : null);
+  const reader = repoStore(async () => git, peek);
+  expect(await names(reader)).toEqual(['a']);
+  expect(fetches).toBe(0);
+  await writer.add('wishes', { n: 'b' }); // someone else writes after our read
+  await reader.add('wishes', { n: 'c' });
+  expect((await names(repoStore(async () => git))).sort()).toEqual(['a', 'b', 'c']);
+});
+
+test('a missing file via peek is an empty list and makes no commit', async () => {
+  const git = memoryStore();
+  const reader = repoStore(async () => git, async () => null);
+  expect(await reader.list('wishes')).toEqual([]);
+  expect(Object.keys(git.files)).toEqual([]);
+});
