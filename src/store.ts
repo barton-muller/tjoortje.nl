@@ -1,5 +1,5 @@
-// Picks the backend: the git data repo when src/config.json has a repo and token, otherwise
-// localStorage (dev, tests). The real logic is in repo-store.ts; see docs/backend.md.
+// Picks the backend: the git data repo in production when src/config.json has a repo and token,
+// otherwise localStorage. The real logic is in repo-store.ts; see docs/backend.md.
 
 import { storeFromUrl } from 'pages-storage/store';
 import config from './config.json';
@@ -42,7 +42,11 @@ function localStore(): Store {
   };
 }
 
+// `npm run dev` and the tests use localStorage, so nobody posts to the real repo by accident.
+// VITE_REPO_STORE=1 npm run dev tries the real repo; VITE_LOCAL_STORE=1 npm run build forces local in a build.
+const useRepo = import.meta.env.PROD ? !import.meta.env.VITE_LOCAL_STORE : !!import.meta.env.VITE_REPO_STORE;
+
 export const store: Store =
-  config.repo && config.t.length
+  useRepo && config.repo && config.t.length
     ? repoStore(() => storeFromUrl(config.repo, { token: decodeToken(config.t) }))
     : localStore();

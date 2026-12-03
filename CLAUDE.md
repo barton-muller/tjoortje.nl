@@ -7,7 +7,7 @@ Status: skeleton. One page (`index.html`) with a pixel pond and a congratulation
 ## Stack
 - Vite 8 + TypeScript (strict), no framework. Plain HTML pages + one TS entry per concern.
 - Fonts: Press Start 2P (`@fontsource`) for headings/buttons; system font for body text (readability).
-- "Backend": `pages-storage` (github.com/barton-muller/pages-storage, pinned tag in `package.json`) over the git repo `barton-muller/tjoortje-storage`: one JSON file per collection, one commit per write, merged by id and retried on conflict. Browser holds a fine-grained token limited to that repo. Falls back to `localStorage` when `src/config.json` has no token.
+- "Backend": `pages-storage` (github.com/barton-muller/pages-storage, pinned tag in `package.json`) over the git repo `barton-muller/tjoortje-storage`: one JSON file per collection, one commit per write, merged by id and retried on conflict. Browser holds a fine-grained token limited to that repo. Local (`localStorage`) in `npm run dev`, in tests, and whenever `src/config.json` has no token; production builds with a token use the repo.
 
 ## Layout
 - `index.html`: page shell. Every `.html` in the repo root is built automatically (`vite.config.ts`); a new page needs no config.

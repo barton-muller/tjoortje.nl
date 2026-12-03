@@ -11,7 +11,7 @@ npm run build      # type-check + production build into dist/
 npm test           # Playwright smoke tests against the production build
 ```
 
-Without a backend configured the site runs in **test mode**: messages are kept in the browser's `localStorage`, so the form works but nobody else sees them. A note on the page says so.
+In `npm run dev`, and without a backend configured, the site runs in **test mode** (`VITE_REPO_STORE=1 npm run dev` uses the real repo): messages are kept in the browser's `localStorage`, so the form works but nobody else sees them. A note on the page says so.
 
 Playwright needs browsers (`npx playwright install chromium`). If a Chromium is already installed: `CHROMIUM_PATH=/path/to/chromium npm test`.
 

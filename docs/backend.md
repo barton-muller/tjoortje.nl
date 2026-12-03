@@ -51,4 +51,4 @@ Write a `toX` validator that checks types and clamps lengths and ranges, like `t
 
 ## Local mode
 
-If `src/config.json` has no token (`t` empty), `store` is a `localStorage` implementation of the same interface. Dev and tests use it, so no token is needed to work on the site. The page says "Testmodus".
+`store` is a `localStorage` implementation of the same interface when `src/config.json` has no token, in `npm run dev` (even with a token, so nobody posts real messages by accident; `VITE_REPO_STORE=1 npm run dev` uses the real repo) and in the tests (`VITE_LOCAL_STORE=1` at build). The page says "Testmodus".
