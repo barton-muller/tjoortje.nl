@@ -2,6 +2,12 @@ import { expect, test } from '@playwright/test';
 import { cities, generateMaze, solve } from '../src/maze';
 import { mulberry } from '../src/random';
 
+// Never count test visits, and never depend on the network.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/gc.zgo.at/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.route('**/*.goatcounter.com/**', (route) => route.fulfill({ status: 204 }));
+});
+
 const PAGES = ['index', 'plannen', 'smoelenboekje', 'cadeaus', 'dieetwensen', 'contact', 'verzoeknummers', 'felicitaties'];
 
 for (const name of PAGES) {
