@@ -17,12 +17,12 @@ Playwright needs browsers (`npx playwright install chromium`). If a Chromium is 
 
 ## Backend (one-time setup)
 
-Messages are one JSON file (`wishes.json`) in the git repo [`tjoortje-storage`](https://github.com/barton-muller/tjoortje-storage), one commit per message, read and written from the browser through [pages-storage](https://github.com/barton-muller/pages-storage) with a fine-grained token limited to that repo.
+Messages are one JSON file (`wishes.json`) in the git repo [`tjoortje-storage`](https://github.com/barton-muller/tjoortje-storage), one commit per message, read and written from the browser through a small Worker, [git-as-backend-central](https://github.com/barton-muller/git-as-backend-central), which holds a fine-grained token limited to that repo so the browser never does.
 
 1. Create a fine-grained token: only `tjoortje-storage`, **Contents: Read and write**, expiry after the wedding.
-2. `python3 tools/setup_store.py`, paste the token. Commit the resulting `src/config.json`.
+2. `python3 tools/setup_gacb.py`, paste the token. Commit the resulting `src/config.json`.
 
-The token is readable by anyone who opens the site's JavaScript, but it can only touch that repo. Details and trade-offs: [docs/backend.md](docs/backend.md).
+The browser only ever sees a revocable share id + secret, readable by anyone who opens the site's JavaScript but limited to that repo through the Worker's permission check — unlike a leaked token, it can be revoked without rotating any GitHub credential. Details and trade-offs: [docs/backend.md](docs/backend.md).
 
 ## Still to fill in
 
@@ -57,12 +57,13 @@ src/feed.ts           store collection as a list (guestbook, forum, requests)
 src/crypto.ts         forum encryption
 src/site.ts           page list and settings to fill in
 src/pixel.ts          pixel scale and colour helpers (shared by sky, scene and games)
-src/store.ts          picks the backend (git repo or localStorage)
+src/store.ts          picks the backend (git repo via gacb, or localStorage)
 src/repo-store.ts     data layer over pages-storage: list/add records in a collection
+src/gacb-store.ts     pages-storage Store that proxies through git-as-backend-central
 src/guestbook.ts      congratulations feature
-src/config.json       data repo URL + token (written by tools/setup_store.py)
+src/config.json       gacb share id + secret (written by tools/setup_gacb.py)
 src/style.css         styles
-tools/setup_store.py  backend token setup
+tools/setup_gacb.py   backend share setup
 tools/set_forum_password.py  forum password check
 tests/                Playwright
 docs/                 backend.md, pixel-art.md
